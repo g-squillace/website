@@ -2,15 +2,21 @@
 interface Props {
   id: string;
   title: string;
+  wide?: boolean;
 }
 
-const { id, title } = Astro.props;
+const { id, title, wide = false } = Astro.props;
+
+const larghezza = wide ? 'w-[min(64rem,94vw)]' : 'w-[min(34rem,92vw)]';
 ---
 
 <dialog
   id={id}
   aria-labelledby={`${id}-title`}
-  class="m-auto w-[min(34rem,92vw)] rounded-lg border-2 border-fg bg-bg p-0 text-fg backdrop:bg-fg/50"
+  class:list={[
+    'm-auto max-h-[90dvh] rounded-lg border-2 border-fg bg-bg p-0 text-fg backdrop:bg-fg/50',
+    larghezza,
+  ]}
 >
   <div class="flex items-center justify-between gap-fluid-3 border-b-2 border-fg px-fluid-4 py-fluid-3">
     <h2 id={`${id}-title`} class="font-sans text-lg font-semibold">{title}</h2>

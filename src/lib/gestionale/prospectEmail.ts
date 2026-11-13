@@ -14,6 +14,14 @@ interface Fatto {
 
 const DOMINIO = SITE.url.replace('https://www.', '');
 
+const CHIUSURA = [
+  `Se preferite sentirmi al telefono, il mio numero è ${CONTACT.telefono}.`,
+  '',
+  'Grazie per l’attenzione.',
+  'Buon lavoro e buona giornata.',
+  'Guido',
+].join('\n');
+
 const FIRMA = [
   '--',
   'Guido Squillace — sviluppatore web frontend',
@@ -158,6 +166,8 @@ export function primaEmail(prospect: Prospect): BozzaEmail {
     '',
     `Spiegazione completa: ${DOMINIO}/wordpress-statico — oppure prenotate mezz’ora quando vi fa comodo: ${DOMINIO}/prenota`,
     '',
+    CHIUSURA,
+    '',
     FIRMA,
   ];
 
@@ -189,6 +199,8 @@ export function followUpEmail(prospect: Prospect): BozzaEmail {
     '— automazioni con l’intelligenza artificiale sulle attività ripetitive',
     '',
     `Trovate tutto su ${DOMINIO}/servizi. Questo è l’ultimo messaggio che vi mando.`,
+    '',
+    CHIUSURA,
     '',
     FIRMA,
   ].join('\n');

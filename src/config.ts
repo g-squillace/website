@@ -48,6 +48,7 @@ export const PRIVATE_AREA = {
 
 export const CONTACT = {
   email: 'info@guidosquillace.it',
+  telefono: '339 745 2529',
 } as const;
 
 export const SOCIAL: ReadonlyArray<{ href: string; label: string }> = [];
