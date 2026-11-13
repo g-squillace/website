@@ -26,7 +26,6 @@ const FIRMA = [
   '--',
   'Guido Squillace — sviluppatore web frontend',
   `${DOMINIO} · ${CONTACT.email}`,
-  'Se preferisce non ricevere altri messaggi da me, basta rispondere «no grazie» e non la disturbo più.',
 ].join('\n');
 
 const MASSIMO_FATTI = 3;
