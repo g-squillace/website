@@ -226,6 +226,14 @@ export async function createOra(periodoId: string, input: OraInput): Promise<voi
   });
 }
 
+export async function updateOra(id: string, input: OraInput): Promise<void> {
+  await query('ore_lavoro', {
+    method: 'PATCH',
+    query: { id: `eq.${id}` },
+    body: { data: input.data, ore: input.ore, nota: input.nota },
+  });
+}
+
 export async function deleteOra(id: string): Promise<void> {
   await query('ore_lavoro', { method: 'DELETE', query: { id: `eq.${id}` } });
 }

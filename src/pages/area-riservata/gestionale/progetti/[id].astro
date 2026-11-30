@@ -23,6 +23,7 @@ import {
   fetchPeriodi,
   fetchProgetto,
   fetchScadenze,
+  updateOra,
   updatePeriodo,
   updateScadenza,
 } from '../../../../lib/gestionale/api';
@@ -78,14 +79,16 @@ if (Astro.request.method === 'POST') {
       else await updatePeriodo(id, input);
     } else if (intent === 'periodo.delete' && id.length > 0) {
       await deletePeriodo(id);
-    } else if (intent === 'ora.create' && id.length > 0) {
+    } else if ((intent === 'ora.create' || intent === 'ora.update') && id.length > 0) {
       const ore = numberField(form, 'ore');
       if (ore === null || ore <= 0) return back('Inserisci un numero di ore maggiore di zero.');
-      await createOra(id, {
+      const input = {
         data: optionalField(form, 'data'),
         ore,
         nota: optionalField(form, 'nota'),
-      });
+      };
+      if (intent === 'ora.create') await createOra(id, input);
+      else await updateOra(id, input);
     } else if (intent === 'ora.delete' && id.length > 0) {
       await deleteOra(id);
     } else {
@@ -392,7 +395,7 @@ const dangerButton =
                     >
                       <input type="hidden" name="intent" value="ora.create" />
                       <input type="hidden" name="id" value={vista.periodo.id} />
-                      <div class="w-40">
+                      <div class="w-52">
                         <Field
                           id={`ora-data-${vista.periodo.id}`}
                           name="data"
@@ -429,17 +432,27 @@ const dangerButton =
                               <span class="w-20 font-semibold">{formatOre(riga.ore)}</span>
                               <span class="text-muted">{riga.nota ?? ''}</span>
                             </span>
-                            <form method="POST" data-confirm="Eliminare questa registrazione?">
-                              <input type="hidden" name="intent" value="ora.delete" />
-                              <input type="hidden" name="id" value={riga.id} />
+                            <div class="flex flex-wrap justify-end gap-fluid-2">
                               <button
-                                type="submit"
-                                class={dangerButton}
-                                aria-label={`Elimina le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                                type="button"
+                                data-dialog-open={`lavorazione-${riga.id}`}
+                                class={quietButton}
+                                aria-label={`Modifica le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
                               >
-                                Elimina
+                                Modifica
                               </button>
-                            </form>
+                              <form method="POST" data-confirm="Eliminare questa registrazione?">
+                                <input type="hidden" name="intent" value="ora.delete" />
+                                <input type="hidden" name="id" value={riga.id} />
+                                <button
+                                  type="submit"
+                                  class={dangerButton}
+                                  aria-label={`Elimina le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                                >
+                                  Elimina
+                                </button>
+                              </form>
+                            </div>
                           </li>
                         ))}
                       </ul>
@@ -575,6 +588,43 @@ const dangerButton =
             type="date"
             value={periodo.dataInizio}
           />
+          <div class="flex justify-end gap-fluid-2">
+            <button type="button" data-dialog-close class={quietButton}>
+              Annulla
+            </button>
+            <button type="submit" class={primaryButton}>
+              Salva
+            </button>
+          </div>
+        </form>
+      </Dialog>
+    ))
+  }
+
+  {
+    ore.map((riga) => (
+      <Dialog id={`lavorazione-${riga.id}`} title="Modifica lavorazione">
+        <form method="POST" class="flex flex-col gap-fluid-4">
+          <input type="hidden" name="intent" value="ora.update" />
+          <input type="hidden" name="id" value={riga.id} />
+          <Field
+            id={`lavorazione-data-${riga.id}`}
+            name="data"
+            label="Data"
+            type="date"
+            value={riga.data}
+          />
+          <Field
+            id={`lavorazione-ore-${riga.id}`}
+            name="ore"
+            label="Ore"
+            type="number"
+            min="0"
+            step="0.25"
+            value={riga.ore}
+            required
+          />
+          <Field id={`lavorazione-nota-${riga.id}`} name="nota" label="Nota" value={riga.nota} />
           <div class="flex justify-end gap-fluid-2">
             <button type="button" data-dialog-close class={quietButton}>
               Annulla

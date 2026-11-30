@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const gestionaleDir = 'src/pages/area-riservata/gestionale';
 const idPattern = /\bid=(?:\{`([^`]+)`\}|"([^"]+)")/g;
@@ -20,9 +20,16 @@ function duplicateIds(source: string): string[] {
     .map(([shape, lines]) => `${shape} (righe ${lines.join(', ')})`);
 }
 
-for (const page of readdirSync(gestionaleDir).filter((name) => name.endsWith('.astro'))) {
-  test(`${page} non genera due elementi con lo stesso id`, () => {
-    const source = readFileSync(join(gestionaleDir, page), 'utf8');
-    assert.deepEqual(duplicateIds(source), []);
+function astroPages(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return astroPages(path);
+    return entry.name.endsWith('.astro') ? [path] : [];
+  });
+}
+
+for (const page of astroPages(gestionaleDir)) {
+  test(`${relative(gestionaleDir, page)} non genera due elementi con lo stesso id`, () => {
+    assert.deepEqual(duplicateIds(readFileSync(page, 'utf8')), []);
   });
 }
