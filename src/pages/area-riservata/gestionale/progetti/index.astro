@@ -6,10 +6,12 @@ import Alert from '../../../../components/gestionale/Alert.astro';
 import Dialog from '../../../../components/gestionale/Dialog.astro';
 import DialogController from '../../../../components/gestionale/DialogController.astro';
 import Field from '../../../../components/gestionale/Field.astro';
+import IconButton from '../../../../components/gestionale/IconButton.astro';
 import Nav from '../../../../components/gestionale/Nav.astro';
 import Select from '../../../../components/gestionale/Select.astro';
 import StatoBadge from '../../../../components/gestionale/StatoBadge.astro';
 import { PRIVATE_AREA } from '../../../../config';
+import { primaryButton, quietButton } from '../../../../lib/gestionale/buttonStyles';
 import { isAuthenticated, loginPath } from '../../../../lib/report/auth';
 import {
   createProgetto,
@@ -93,12 +95,6 @@ const statoOptions = STATI_PROGETTO.map((stato) => ({ value: stato.value, label:
 
 const actionError = Astro.url.searchParams.get('errore');
 
-const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-blue px-fluid-4 py-fluid-2 text-sm font-semibold text-yellow transition-soft hover:-translate-y-0.5 motion-reduce:transform-none';
-const quietButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-fg hover:text-bg';
-const dangerButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-orange bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-orange hover:text-black';
 ---
 
 <PrivateLayout title="Progetti" section="gestionale" showLogout>
@@ -182,24 +178,28 @@ const dangerButton =
                   <td class="px-fluid-3 py-fluid-3">
                     <StatoBadge stato={progetto.stato} />
                   </td>
-                  <td class="px-fluid-3 py-fluid-3">
-                    <div class="flex flex-wrap justify-end gap-fluid-2">
-                      <button
+                  <td class="px-fluid-3 py-fluid-2">
+                    <div class="flex justify-end gap-fluid-2">
+                      <IconButton
                         type="button"
                         data-dialog-open={`progetto-${progetto.id}`}
-                        class={quietButton}
-                      >
-                        Modifica
-                      </button>
+                        icona="modifica"
+                        tooltip="Modifica"
+                        label={`Modifica il progetto ${progetto.nome}`}
+                      />
                       <form
                         method="POST"
                         data-confirm={`Eliminare il progetto "${progetto.nome}"?`}
                       >
                         <input type="hidden" name="intent" value="delete" />
                         <input type="hidden" name="id" value={progetto.id} />
-                        <button type="submit" class={dangerButton}>
-                          Elimina
-                        </button>
+                        <IconButton
+                          type="submit"
+                          icona="elimina"
+                          tono="danger"
+                          tooltip="Elimina"
+                          label={`Elimina il progetto ${progetto.nome}`}
+                        />
                       </form>
                     </div>
                   </td>

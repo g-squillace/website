@@ -6,10 +6,12 @@ import Alert from '../../../../components/gestionale/Alert.astro';
 import Dialog from '../../../../components/gestionale/Dialog.astro';
 import DialogController from '../../../../components/gestionale/DialogController.astro';
 import Field from '../../../../components/gestionale/Field.astro';
+import IconButton from '../../../../components/gestionale/IconButton.astro';
 import Nav from '../../../../components/gestionale/Nav.astro';
 import ReportDownloader from '../../../../components/gestionale/ReportDownloader.astro';
 import StatoBadge from '../../../../components/gestionale/StatoBadge.astro';
 import { PRIVATE_AREA } from '../../../../config';
+import { primaryButton, quietButton } from '../../../../lib/gestionale/buttonStyles';
 import { isAuthenticated, loginPath } from '../../../../lib/report/auth';
 import {
   createOra,
@@ -166,12 +168,6 @@ const periodiView = periodi.map((periodo) => {
 const totaleScadenze = scadenze.reduce((sum, scadenza) => sum + scadenza.importo, 0);
 const actionError = Astro.url.searchParams.get('errore');
 
-const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-blue px-fluid-4 py-fluid-2 text-sm font-semibold text-yellow transition-soft hover:-translate-y-0.5 motion-reduce:transform-none';
-const quietButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-fg hover:text-bg';
-const dangerButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-orange bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-orange hover:text-black';
 ---
 
 <PrivateLayout title={progetto?.nome ?? 'Progetto'} section="gestionale" showLogout>
@@ -265,21 +261,25 @@ const dangerButton =
                         <td class="px-fluid-3 py-fluid-3 text-muted">
                           {formatData(scadenza.dataScadenza)}
                         </td>
-                        <td class="px-fluid-3 py-fluid-3">
-                          <div class="flex flex-wrap justify-end gap-fluid-2">
-                            <button
+                        <td class="px-fluid-3 py-fluid-2">
+                          <div class="flex justify-end gap-fluid-2">
+                            <IconButton
                               type="button"
                               data-dialog-open={`scadenza-${scadenza.id}`}
-                              class={quietButton}
-                            >
-                              Modifica
-                            </button>
+                              icona="modifica"
+                              tooltip="Modifica"
+                              label={`Modifica la scadenza ${scadenza.descrizione ?? 'senza descrizione'} del ${formatData(scadenza.dataScadenza)}`}
+                            />
                             <form method="POST" data-confirm="Eliminare questa scadenza?">
                               <input type="hidden" name="intent" value="scadenza.delete" />
                               <input type="hidden" name="id" value={scadenza.id} />
-                              <button type="submit" class={dangerButton}>
-                                Elimina
-                              </button>
+                              <IconButton
+                                type="submit"
+                                icona="elimina"
+                                tono="danger"
+                                tooltip="Elimina"
+                                label={`Elimina la scadenza ${scadenza.descrizione ?? 'senza descrizione'} del ${formatData(scadenza.dataScadenza)}`}
+                              />
                             </form>
                           </div>
                         </td>
@@ -335,22 +335,26 @@ const dangerButton =
                         >
                           Scarica report PDF
                         </button>
-                        <button
+                        <IconButton
                           type="button"
                           data-dialog-open={`periodo-${vista.periodo.id}`}
-                          class={quietButton}
-                        >
-                          Modifica
-                        </button>
+                          icona="modifica"
+                          tooltip="Modifica"
+                          label={`Modifica il periodo dal ${formatData(vista.periodo.dataInizio)}`}
+                        />
                         <form
                           method="POST"
                           data-confirm="Eliminare questo periodo? Verranno eliminate anche le ore registrate."
                         >
                           <input type="hidden" name="intent" value="periodo.delete" />
                           <input type="hidden" name="id" value={vista.periodo.id} />
-                          <button type="submit" class={dangerButton}>
-                            Elimina
-                          </button>
+                          <IconButton
+                            type="submit"
+                            icona="elimina"
+                            tono="danger"
+                            tooltip="Elimina"
+                            label={`Elimina il periodo dal ${formatData(vista.periodo.dataInizio)}`}
+                          />
                         </form>
                       </div>
                     </div>
@@ -424,33 +428,30 @@ const dangerButton =
                     </form>
 
                     {vista.righe.length > 0 && (
-                      <ul class="mt-fluid-4 flex list-none flex-col p-0">
+                      <ul class="mt-fluid-4 list-none p-0 sm:grid sm:grid-cols-[auto_auto_1fr_auto]">
                         {vista.righe.map((riga) => (
-                          <li class="flex flex-wrap items-center justify-between gap-fluid-3 border-t border-border py-fluid-2 text-sm">
-                            <span class="flex flex-wrap items-center gap-fluid-3">
-                              <span class="w-24 text-muted">{formatData(riga.data)}</span>
-                              <span class="w-20 font-semibold">{formatOre(riga.ore)}</span>
-                              <span class="text-muted">{riga.nota ?? ''}</span>
-                            </span>
-                            <div class="flex flex-wrap justify-end gap-fluid-2">
-                              <button
+                          <li class="flex flex-wrap items-center gap-x-fluid-3 gap-y-fluid-1 border-t border-border py-fluid-1 text-sm sm:col-span-4 sm:grid sm:grid-cols-subgrid">
+                            <span class="text-muted tabular-nums">{formatData(riga.data)}</span>
+                            <span class="font-semibold tabular-nums">{formatOre(riga.ore)}</span>
+                            <span class="text-muted">{riga.nota ?? ''}</span>
+                            <div class="ml-auto flex gap-fluid-2 sm:ml-0 sm:justify-end">
+                              <IconButton
                                 type="button"
                                 data-dialog-open={`lavorazione-${riga.id}`}
-                                class={quietButton}
-                                aria-label={`Modifica le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
-                              >
-                                Modifica
-                              </button>
+                                icona="modifica"
+                                tooltip="Modifica"
+                                label={`Modifica le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                              />
                               <form method="POST" data-confirm="Eliminare questa registrazione?">
                                 <input type="hidden" name="intent" value="ora.delete" />
                                 <input type="hidden" name="id" value={riga.id} />
-                                <button
+                                <IconButton
                                   type="submit"
-                                  class={dangerButton}
-                                  aria-label={`Elimina le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
-                                >
-                                  Elimina
-                                </button>
+                                  icona="elimina"
+                                  tono="danger"
+                                  tooltip="Elimina"
+                                  label={`Elimina le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                                />
                               </form>
                             </div>
                           </li>

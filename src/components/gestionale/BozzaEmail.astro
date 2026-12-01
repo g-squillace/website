@@ -1,5 +1,6 @@
 ---
 import type { BozzaEmail } from '../../lib/gestionale/prospectEmail';
+import { quietButton } from '../../lib/gestionale/buttonStyles';
 
 interface Props {
   id: string;
@@ -10,7 +11,7 @@ interface Props {
 const { id, titolo, bozza } = Astro.props;
 
 const copiaButton =
-  'inline-flex min-h-11 items-center justify-center self-start rounded-md border-2 border-fg bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-fg hover:text-bg';
+  `${quietButton} self-start`;
 ---
 
 <section class="flex flex-col gap-fluid-3">

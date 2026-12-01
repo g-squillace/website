@@ -8,9 +8,11 @@ import CopiaController from '../../../components/gestionale/CopiaController.astr
 import Dialog from '../../../components/gestionale/Dialog.astro';
 import DialogController from '../../../components/gestionale/DialogController.astro';
 import Field from '../../../components/gestionale/Field.astro';
+import IconButton from '../../../components/gestionale/IconButton.astro';
 import Nav from '../../../components/gestionale/Nav.astro';
 import ProspectBadge from '../../../components/gestionale/ProspectBadge.astro';
 import { PRIVATE_AREA } from '../../../config';
+import { dangerButton, primaryButton, quietButton } from '../../../lib/gestionale/buttonStyles';
 import { isAuthenticated, loginPath } from '../../../lib/report/auth';
 import {
   accettaProspect,
@@ -157,12 +159,6 @@ const serbatoio = prospect.filter((item) => item.stato === 'segnalato').length;
 
 const actionError = Astro.url.searchParams.get('errore');
 
-const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-blue px-fluid-4 py-fluid-2 text-sm font-semibold text-yellow transition-soft hover:-translate-y-0.5 motion-reduce:transform-none';
-const quietButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-fg hover:text-bg';
-const dangerButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-orange bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-orange hover:text-black';
 const filtroButton =
   'inline-flex min-h-11 items-center rounded-md border-2 px-fluid-3 text-sm font-semibold transition-soft';
 ---
@@ -399,9 +395,13 @@ const filtroButton =
                       <button type="button" data-dialog-open={`risposta-${item.id}`} class={quietButton}>
                         Risposta
                       </button>
-                      <button type="button" data-dialog-open={`prospect-${item.id}`} class={quietButton}>
-                        Modifica
-                      </button>
+                      <IconButton
+                        type="button"
+                        data-dialog-open={`prospect-${item.id}`}
+                        icona="modifica"
+                        tooltip="Modifica"
+                        label={`Modifica ${item.azienda}`}
+                      />
                       <form method="POST" data-confirm={`Creare cliente e progetto per "${item.azienda}"?`}>
                         <input type="hidden" name="intent" value="vinto" />
                         <input type="hidden" name="id" value={item.id} />
@@ -410,7 +410,13 @@ const filtroButton =
                       <form method="POST" data-confirm={`Eliminare "${item.azienda}"?`}>
                         <input type="hidden" name="intent" value="delete" />
                         <input type="hidden" name="id" value={item.id} />
-                        <button type="submit" class={dangerButton}>Elimina</button>
+                        <IconButton
+                          type="submit"
+                          icona="elimina"
+                          tono="danger"
+                          tooltip="Elimina"
+                          label={`Elimina ${item.azienda}`}
+                        />
                       </form>
                     </div>
                   </td>

@@ -6,8 +6,10 @@ import Alert from '../../../components/gestionale/Alert.astro';
 import Dialog from '../../../components/gestionale/Dialog.astro';
 import DialogController from '../../../components/gestionale/DialogController.astro';
 import Field from '../../../components/gestionale/Field.astro';
+import IconButton from '../../../components/gestionale/IconButton.astro';
 import Nav from '../../../components/gestionale/Nav.astro';
 import { PRIVATE_AREA } from '../../../config';
+import { primaryButton, quietButton } from '../../../lib/gestionale/buttonStyles';
 import { isAuthenticated, loginPath } from '../../../lib/report/auth';
 import {
   createCliente,
@@ -73,12 +75,6 @@ if (missing.length === 0) {
 
 const actionError = Astro.url.searchParams.get('errore');
 
-const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-blue px-fluid-4 py-fluid-2 text-sm font-semibold text-yellow transition-soft hover:-translate-y-0.5 motion-reduce:transform-none';
-const quietButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-fg bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-fg hover:text-bg';
-const dangerButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-orange bg-bg px-fluid-3 py-fluid-2 text-sm font-semibold transition-soft hover:bg-orange hover:text-black';
 ---
 
 <PrivateLayout title="Clienti" section="gestionale" showLogout>
@@ -161,24 +157,28 @@ const dangerButton =
                       </a>
                     )}
                   </td>
-                  <td class="px-fluid-3 py-fluid-3">
-                    <div class="flex flex-wrap justify-end gap-fluid-2">
-                      <button
+                  <td class="px-fluid-3 py-fluid-2">
+                    <div class="flex justify-end gap-fluid-2">
+                      <IconButton
                         type="button"
                         data-dialog-open={`cliente-${cliente.id}`}
-                        class={quietButton}
-                      >
-                        Modifica
-                      </button>
+                        icona="modifica"
+                        tooltip="Modifica"
+                        label={`Modifica il cliente ${cliente.nome}`}
+                      />
                       <form
                         method="POST"
                         data-confirm={`Eliminare il cliente "${cliente.nome}"? Verranno eliminati anche i suoi progetti.`}
                       >
                         <input type="hidden" name="intent" value="delete" />
                         <input type="hidden" name="id" value={cliente.id} />
-                        <button type="submit" class={dangerButton}>
-                          Elimina
-                        </button>
+                        <IconButton
+                          type="submit"
+                          icona="elimina"
+                          tono="danger"
+                          tooltip="Elimina"
+                          label={`Elimina il cliente ${cliente.nome}`}
+                        />
                       </form>
                     </div>
                   </td>
