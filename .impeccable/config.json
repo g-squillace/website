@@ -1,3 +1,15 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "times_new_roman",
+        "createdAt": "2026-12-01T10:01:47.333Z",
+        "reason": "Contenuto, non sistema: la tile e' un campione di mood che dimostra l'estetica 'Elegante' accanto a Minimal, Moderno e Bianco & nero. Il serif e' cio' che la tile mostra, non il carattere del sito."
+      }
+    ]
+  }
 }
