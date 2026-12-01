@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T09:49:32.497Z",
+  "title": "Design System: Guido Squillace",
+  "extensions": {
+    "colorMeta": {
+      "sign-red": {
+        "role": "secondary",
+        "displayName": "Rosso Insegna",
+        "canonical": "oklch(68.0% 0.2083 24.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.1012 24.3)",
+          "oklch(27.0% 0.1439 24.3)",
+          "oklch(39.0% 0.1795 24.3)",
+          "oklch(51.0% 0.2058 24.3)",
+          "oklch(63.0% 0.1739 24.3)",
+          "oklch(74.0% 0.1407 24.3)",
+          "oklch(85.0% 0.1012 24.3)",
+          "oklch(95.0% 0.0523 24.3)"
+        ]
+      },
+      "fluo-yellow": {
+        "role": "secondary",
+        "displayName": "Giallo Fluorescente",
+        "canonical": "oklch(87.0% 0.1670 112.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0811 112.7)",
+          "oklch(27.0% 0.1154 112.7)",
+          "oklch(39.0% 0.1439 112.7)",
+          "oklch(51.0% 0.165 112.7)",
+          "oklch(63.0% 0.1394 112.7)",
+          "oklch(74.0% 0.1128 112.7)",
+          "oklch(85.0% 0.0811 112.7)",
+          "oklch(95.0% 0.0419 112.7)"
+        ]
+      },
+      "paper-pink": {
+        "role": "secondary",
+        "displayName": "Rosa Carta",
+        "canonical": "oklch(85.1% 0.0928 354.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0451 354.0)",
+          "oklch(27.0% 0.0641 354.0)",
+          "oklch(39.0% 0.08 354.0)",
+          "oklch(51.0% 0.0917 354.0)",
+          "oklch(63.0% 0.0775 354.0)",
+          "oklch(74.0% 0.0627 354.0)",
+          "oklch(85.0% 0.0451 354.0)",
+          "oklch(95.0% 0.0233 354.0)"
+        ]
+      },
+      "register-cyan": {
+        "role": "tertiary",
+        "displayName": "Ciano Registro",
+        "canonical": "oklch(92.3% 0.0711 196.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0345 196.0)",
+          "oklch(27.0% 0.0491 196.0)",
+          "oklch(39.0% 0.0613 196.0)",
+          "oklch(51.0% 0.0703 196.0)",
+          "oklch(63.0% 0.0594 196.0)",
+          "oklch(74.0% 0.048 196.0)",
+          "oklch(85.0% 0.0345 196.0)",
+          "oklch(95.0% 0.0179 196.0)"
+        ]
+      },
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Blu Inchiostro",
+        "canonical": "oklch(45.3% 0.3122 264.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.1516 264.6)",
+          "oklch(27.0% 0.2157 264.6)",
+          "oklch(39.0% 0.269 264.6)",
+          "oklch(51.0% 0.3085 264.6)",
+          "oklch(63.0% 0.2606 264.6)",
+          "oklch(74.0% 0.2109 264.6)",
+          "oklch(85.0% 0.1516 264.6)",
+          "oklch(95.0% 0.0784 264.6)"
+        ]
+      },
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Nero Inchiostro",
+        "canonical": "oklch(17.8% 0.0000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0 89.9)",
+          "oklch(27.0% 0 89.9)",
+          "oklch(39.0% 0 89.9)",
+          "oklch(51.0% 0 89.9)",
+          "oklch(63.0% 0 89.9)",
+          "oklch(74.0% 0 89.9)",
+          "oklch(85.0% 0 89.9)",
+          "oklch(95.0% 0 89.9)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Grigio Secondario",
+        "canonical": "oklch(46.8% 0.0000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0 89.9)",
+          "oklch(27.0% 0 89.9)",
+          "oklch(39.0% 0 89.9)",
+          "oklch(51.0% 0 89.9)",
+          "oklch(63.0% 0 89.9)",
+          "oklch(74.0% 0 89.9)",
+          "oklch(85.0% 0 89.9)",
+          "oklch(95.0% 0 89.9)"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Bianco Carta",
+        "canonical": "oklch(100.0% 0.0000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0 89.9)",
+          "oklch(27.0% 0 89.9)",
+          "oklch(39.0% 0 89.9)",
+          "oklch(51.0% 0 89.9)",
+          "oklch(63.0% 0 89.9)",
+          "oklch(74.0% 0 89.9)",
+          "oklch(85.0% 0 89.9)",
+          "oklch(95.0% 0 89.9)"
+        ]
+      },
+      "paper-warm": {
+        "role": "neutral",
+        "displayName": "Carta Calda",
+        "canonical": "oklch(97.5% 0.0059 59.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0029 59.7)",
+          "oklch(27.0% 0.0041 59.7)",
+          "oklch(39.0% 0.0051 59.7)",
+          "oklch(51.0% 0.0058 59.7)",
+          "oklch(63.0% 0.0049 59.7)",
+          "oklch(74.0% 0.004 59.7)",
+          "oklch(85.0% 0.0029 59.7)",
+          "oklch(95.0% 0.0015 59.7)"
+        ]
+      },
+      "rule-border": {
+        "role": "neutral",
+        "displayName": "Filo",
+        "canonical": "oklch(90.0% 0.0145 57.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0071 57.6)",
+          "oklch(27.0% 0.0101 57.6)",
+          "oklch(39.0% 0.0125 57.6)",
+          "oklch(51.0% 0.0144 57.6)",
+          "oklch(63.0% 0.0121 57.6)",
+          "oklch(74.0% 0.0098 57.6)",
+          "oklch(85.0% 0.0071 57.6)",
+          "oklch(95.0% 0.0037 57.6)"
+        ]
+      },
+      "alert-red": {
+        "role": "neutral",
+        "displayName": "Rosso Segnale",
+        "canonical": "oklch(49.9% 0.1856 25.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0901 25.8)",
+          "oklch(27.0% 0.1282 25.8)",
+          "oklch(39.0% 0.1599 25.8)",
+          "oklch(51.0% 0.1833 25.8)",
+          "oklch(63.0% 0.1549 25.8)",
+          "oklch(74.0% 0.1253 25.8)",
+          "oklch(85.0% 0.0901 25.8)",
+          "oklch(95.0% 0.0466 25.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Un solo H1 per pagina, nell'hero. Dazzle Unicase, unicase, line-height 0.95."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titolo di sezione sul sito pubblico, in Blu Inchiostro su fondo chiaro."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titoli di card, intestazioni di dialog, H3 e oltre. Figtree, non display."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Testo di lettura, misura massima 65ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Occhielli maiuscoli sopra i titoli, etichette statistiche, badge."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0.5rem 0.5rem 0 var(--color-blue)",
+        "purpose": "Stato di riposo di CTA e card del sito pubblico. Blur zero: è un secondo inchiostro fuori registro, non luce."
+      },
+      {
+        "name": "rest-card",
+        "value": "0.45rem 0.45rem 0 var(--color-blue)",
+        "purpose": "Variante leggermente più corta per le card dei percorsi."
+      },
+      {
+        "name": "lifted",
+        "value": "0.95rem 1.1rem 0 var(--color-blue)",
+        "purpose": "Hover, insieme a translate -0.2rem/-0.4rem e scale 1.05."
+      },
+      {
+        "name": "pressed",
+        "value": "0.15rem 0.15rem 0 var(--color-blue)",
+        "purpose": ":active, con la traslazione invertita."
+      },
+      {
+        "name": "image",
+        "value": "0.6rem 0.7rem 0 var(--color-beige)",
+        "purpose": "Cover dei lavori: ciano invece di blu, perché l’immagine porta già il suo colore."
+      },
+      {
+        "name": "focus-ring",
+        "value": "3px solid var(--color-blue) con outline-offset 3px",
+        "purpose": "Anello di focus globale su :focus-visible. Non è un box-shadow: è un outline, dichiarato una volta in global.css."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Scatto con rimbalzo: trasformazioni e ombre dei CTA, entrata degli elementi."
+      },
+      {
+        "name": "ease-soft",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Transizioni di colore e movimenti brevi dell’area riservata."
+      },
+      {
+        "name": "transition-cta",
+        "value": "transform .4s ease-spring, box-shadow .4s ease-spring, background-color .15s ease-soft, color .15s ease-soft",
+        "purpose": "La transizione dei CTA e delle poster card: forma lenta, colore immediato."
+      },
+      {
+        "name": "transition-soft",
+        "value": "transform .25s ease-soft, box-shadow .25s ease-soft, background-color .15s ease-soft, color .15s ease-soft",
+        "purpose": "La transizione dei controlli dell’area riservata."
+      },
+      {
+        "name": "idle-loop",
+        "value": "step-bob 5s / step-sway 7s / step-tilt 6s ease-in-out infinite",
+        "purpose": "Micro-motion perpetuo delle poster card. Solo sito pubblico, mai nell’area riservata."
+      },
+      {
+        "name": "marquee",
+        "value": "translateX(0) → translateX(-50%) linear infinite",
+        "purpose": "Il nastro dei progetti in home e footer. Lista duplicata, copia aria-hidden."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration .01ms, transition-duration .01ms su *",
+        "purpose": "Azzeramento globale sotto prefers-reduced-motion, in global.css."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "page-max",
+        "value": "max(75rem, 85vw) — il contenitore, non un breakpoint: oltre ~1412px la pagina continua a crescere"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Poster CTA",
+      "kind": "button",
+      "refersTo": "button-poster",
+      "description": "Il bottone del sito pubblico: pillola gialla ruotata, ombra dura blu, freccia che scatta in hover.",
+      "html": "<a class=\"ds-cta\" href=\"#\"><span>Parliamone</span><svg class=\"ds-cta-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M13 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-cta { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.85em 1.6em; background: var(--color-yellow, #d6df4a); color: var(--color-blue, #0900ff); font-family: \"Dazzle Unicase\", Figtree, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; text-decoration: none; border: none; border-radius: 9999px; rotate: -1.5deg; box-shadow: 0.5rem 0.5rem 0 var(--color-blue, #0900ff); transition: transform .4s cubic-bezier(.34,1.56,.64,1), rotate .4s cubic-bezier(.34,1.56,.64,1), box-shadow .4s cubic-bezier(.34,1.56,.64,1), background-color .15s cubic-bezier(.2,.8,.2,1); } .ds-cta-arrow { width: 1em; height: 1em; transition: transform .4s cubic-bezier(.34,1.56,.64,1); } .ds-cta:hover { rotate: 0deg; transform: translate(-0.2rem, -0.4rem) scale(1.05); background: var(--color-pink, #ffb5d2); box-shadow: 0.95rem 1.1rem 0 var(--color-blue, #0900ff); } .ds-cta:hover .ds-cta-arrow { transform: translateX(0.4rem) rotate(-3deg); } .ds-cta:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; } .ds-cta:active { rotate: 0deg; transform: translate(0.2rem, 0.2rem); box-shadow: 0.15rem 0.15rem 0 var(--color-blue, #0900ff); }"
+    },
+    {
+      "name": "Poster Card",
+      "kind": "card",
+      "refersTo": "card-poster",
+      "description": "La card dei percorsi in home: campitura piena, ruotata, con idle loop continuo che si ferma al passaggio del mouse.",
+      "html": "<article class=\"ds-poster-card\"><span class=\"ds-poster-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 8a14 14 0 0 0-8 25.5c1.4 1 2.3 2.6 2.3 4.4V42a2 2 0 0 0 2 2h7.4a2 2 0 0 0 2-2v-4.1c0-1.8.9-3.4 2.3-4.4A14 14 0 0 0 32 8z\" fill=\"#fff\" fill-opacity=\"0.55\"/><path d=\"M27 48h10M28 52h8\"/><path d=\"M32 2v4M50 11l-3 3M14 11l3 3M56 28h-4M12 28H8\" stroke-width=\"2\"/></svg></span><h3 class=\"ds-poster-title\">Da un'idea</h3><p class=\"ds-poster-text\">Hai un'intuizione, ma serve metterla a fuoco. La trasformiamo insieme in un perimetro chiaro.</p></article>",
+      "css": ".ds-poster-card { display: block; max-width: 22rem; padding: 1.75rem; background: var(--color-pink, #ffb5d2); color: var(--color-fg, #111); border-radius: 1rem; rotate: 1deg; box-shadow: 0.45rem 0.45rem 0 var(--color-blue, #0900ff); transition: transform .4s cubic-bezier(.34,1.56,.64,1), rotate .4s cubic-bezier(.34,1.56,.64,1), box-shadow .4s cubic-bezier(.34,1.56,.64,1); animation: ds-sway 7s ease-in-out infinite; } @keyframes ds-sway { 0%, 100% { translate: 0 0; } 25% { translate: -0.4rem 0; } 75% { translate: 0.4rem 0; } } .ds-poster-card:hover { animation-play-state: paused; rotate: 0deg; transform: translate(-0.25rem, -0.5rem) scale(1.03); box-shadow: 0.85rem 1rem 0 var(--color-blue, #0900ff); } .ds-poster-icon { display: inline-flex; width: 4rem; height: 4rem; margin-bottom: 0.875rem; } .ds-poster-icon svg { width: 100%; height: 100%; } .ds-poster-title { margin: 0 0 0.5rem; font-family: \"Dazzle Unicase\", Figtree, system-ui, sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1.1; } .ds-poster-text { margin: 0; font-family: Figtree, system-ui, sans-serif; font-size: 1rem; line-height: 1.55; } @media (prefers-reduced-motion: reduce) { .ds-poster-card { animation: none; } }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Il bottone d'azione dell'area riservata: blu su giallo, bordo nero, nessuna rotazione.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Salva</button>",
+      "css": ".ds-btn-primary { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; height: 2.75rem; padding: 0 1rem; white-space: nowrap; background: var(--color-blue, #0900ff); color: var(--color-yellow, #d6df4a); font-family: Figtree, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .15s cubic-bezier(.2,.8,.2,1), color .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-primary:hover { transform: translateY(-0.125rem); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary:hover { transform: none; } }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Modifica ed Elimina nelle righe di elenchi e tabelle: quadrato 2.75rem con la sola glifo. Il nome accessibile identifica la riga, non l'azione generica.",
+      "html": "<button type=\"button\" class=\"ds-icon-btn\" aria-label=\"Modifica le 2 h del 01/12/2026\" title=\"Modifica\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z\"/></svg></button> <button type=\"submit\" class=\"ds-icon-btn ds-icon-btn-danger\" aria-label=\"Elimina le 2 h del 01/12/2026\" title=\"Elimina\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><path d=\"M10 11v6M14 11v6\"/></svg></button>",
+      "css": ".ds-icon-btn { display: inline-flex; height: 2.75rem; width: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; background: var(--color-bg, #fff); color: var(--color-fg, #111); border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; cursor: pointer; transition: background-color .15s cubic-bezier(.2,.8,.2,1), color .15s cubic-bezier(.2,.8,.2,1); } .ds-icon-btn svg { height: 1.25rem; width: 1.25rem; } .ds-icon-btn:hover { background: var(--color-fg, #111); color: var(--color-bg, #fff); } .ds-icon-btn:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; } .ds-icon-btn-danger { border-color: var(--color-orange, #ff5354); } .ds-icon-btn-danger:hover { background: var(--color-orange, #ff5354); color: #000; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "L'azione secondaria dell'area riservata: bianco su nero, che si inverte al passaggio.",
+      "html": "<button type=\"button\" class=\"ds-btn-quiet\">Annulla</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; height: 2.75rem; padding: 0 1rem; white-space: nowrap; background: var(--color-bg, #fff); color: var(--color-fg, #111); font-family: Figtree, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; cursor: pointer; transition: background-color .15s cubic-bezier(.2,.8,.2,1), color .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-quiet:hover { background: var(--color-fg, #111); color: var(--color-bg, #fff); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "L'azione distruttiva: bordo Rosso Insegna a riposo, campitura rossa con testo nero al passaggio.",
+      "html": "<button type=\"submit\" class=\"ds-btn-danger\">Elimina</button>",
+      "css": ".ds-btn-danger { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; height: 2.75rem; padding: 0 1rem; white-space: nowrap; background: var(--color-bg, #fff); color: var(--color-fg, #111); font-family: Figtree, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; border: 2px solid var(--color-orange, #ff5354); border-radius: 0.625rem; cursor: pointer; transition: background-color .15s cubic-bezier(.2,.8,.2,1), color .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-danger:hover { background: var(--color-orange, #ff5354); color: #000; } .ds-btn-danger:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Il campo dell'area riservata: etichetta sopra, bordo 2px nero, 44px di altezza minima, anello di focus globale.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-field-demo\">Data <span class=\"ds-field-req\">(obbligatorio)</span></label><input class=\"ds-field-input\" id=\"ds-field-demo\" type=\"date\" value=\"2026-11-30\"><p class=\"ds-field-hint\">Il giorno in cui hai lavorato.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.25rem; max-width: 20rem; font-family: Figtree, system-ui, sans-serif; } .ds-field-label { font-size: 0.875rem; font-weight: 600; color: var(--color-fg, #111); } .ds-field-req { font-weight: 400; color: var(--color-muted, #5a5a5a); } .ds-field-input { height: 2.75rem; min-width: 13rem; width: 100%; padding: 0 1rem; background: var(--color-bg, #fff); color: var(--color-fg, #111); font: inherit; border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; } .ds-field-input:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; } .ds-field-hint { margin: 0; font-size: 0.75rem; color: var(--color-muted, #5a5a5a); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-status",
+      "description": "La pillola di stato del gestionale. Non va mai a capo: whitespace-nowrap è parte della definizione.",
+      "html": "<span class=\"ds-badge ds-badge-assistenza\">In assistenza</span> <span class=\"ds-badge ds-badge-completato\">Completato</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.15rem 0.5rem; font-family: Figtree, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--color-fg, #111); border: 2px solid var(--color-fg, #111); border-radius: 9999px; } .ds-badge-assistenza { background: var(--color-pink, #ffb5d2); } .ds-badge-completato { background: var(--color-yellow, #d6df4a); }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card-panel",
+      "description": "La scheda statistica del cruscotto: numero in display, occhiello maiuscolo, campitura opzionale al posto del bianco.",
+      "html": "<div class=\"ds-stat\"><p class=\"ds-stat-label\">Visite</p><p class=\"ds-stat-value\">1.284</p><div class=\"ds-stat-foot\"><span class=\"ds-stat-delta\">+12%</span><span class=\"ds-stat-prev\">da settimana scorsa</span></div></div>",
+      "css": ".ds-stat { display: flex; flex-direction: column; gap: 0.5rem; max-width: 16rem; padding: 1.25rem; background: var(--color-bg, #fff); color: var(--color-fg, #111); border: 2px solid var(--color-fg, #111); border-radius: 1rem; font-family: Figtree, system-ui, sans-serif; } .ds-stat-label { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted, #5a5a5a); } .ds-stat-value { margin: 0; font-family: \"Dazzle Unicase\", Figtree, system-ui, sans-serif; font-size: 2.25rem; font-weight: 700; line-height: 1; } .ds-stat-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; } .ds-stat-delta { padding: 0.1rem 0.45rem; font-size: 0.75rem; font-weight: 600; background: var(--color-yellow, #d6df4a); color: var(--color-blue, #0900ff); border: 2px solid var(--color-fg, #111); border-radius: 9999px; } .ds-stat-prev { font-size: 0.75rem; color: var(--color-muted, #5a5a5a); }"
+    },
+    {
+      "name": "Header Nav",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "L'header su campitura Rosso Insegna: logo che ruota in hover, icona area riservata, CTA e hamburger, tutti con bordo 2px che inverte.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-logo\" href=\"#\">GS</a><div class=\"ds-header-actions\"><a class=\"ds-icon-btn\" href=\"#\" aria-label=\"Area riservata\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6\"/><rect x=\"2.5\" y=\"6\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 11.5h19\"/><path d=\"M10 11.5V14h4v-2.5\"/></svg></a><a class=\"ds-header-cta\" href=\"#\">Scrivimi</a><button type=\"button\" class=\"ds-menu-btn\">Menu</button></div></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 0.875rem 1.25rem; background: var(--color-orange, #ff5354); font-family: Figtree, system-ui, sans-serif; } .ds-logo { font-family: \"Dazzle Unicase\", Figtree, system-ui, sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--color-yellow, #d6df4a); text-decoration: none; display: inline-block; transition: transform .5s cubic-bezier(.34,1.56,.64,1), color .5s, filter .5s; } .ds-logo:hover { transform: rotate(-14deg) scale(1.15); color: var(--color-pink, #ffb5d2); filter: drop-shadow(0.35rem 0.4rem 0 var(--color-blue, #0900ff)); } .ds-header-actions { display: flex; align-items: center; gap: 0.875rem; } .ds-icon-btn { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; color: var(--color-fg, #111); border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; transition: background-color .15s, color .15s; } .ds-icon-btn svg { width: 1.25rem; height: 1.25rem; } .ds-icon-btn:hover { background: var(--color-fg, #111); color: var(--color-orange, #ff5354); } .ds-header-cta { display: inline-flex; align-items: center; padding: 0.5em 0.875em; background: var(--color-yellow, #d6df4a); color: var(--color-blue, #0900ff); font-size: 0.875rem; font-weight: 600; text-decoration: none; border: 2px solid var(--color-yellow, #d6df4a); border-radius: 0.625rem; transition: background-color .15s, border-color .15s; } .ds-header-cta:hover { background: var(--color-pink, #ffb5d2); border-color: var(--color-pink, #ffb5d2); } .ds-menu-btn { padding: 0.5em 0.875em; background: transparent; color: var(--color-fg, #111); font: inherit; font-size: 0.875rem; font-weight: 600; border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; cursor: pointer; transition: background-color .15s, color .15s; } .ds-menu-btn:hover { background: var(--color-fg, #111); color: var(--color-orange, #ff5354); } .ds-header a:focus-visible, .ds-header button:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Dialog",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Il <dialog> nativo dell'area riservata: barra di intestazione con bordo inferiore 2px e chiusura 44×44.",
+      "html": "<div class=\"ds-dialog\"><div class=\"ds-dialog-bar\"><h2 class=\"ds-dialog-title\">Modifica lavorazione</h2><button type=\"button\" class=\"ds-dialog-close\" aria-label=\"Chiudi\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div><div class=\"ds-dialog-body\"><p>Il corpo del dialog.</p></div></div>",
+      "css": ".ds-dialog { width: min(34rem, 92vw); background: var(--color-bg, #fff); color: var(--color-fg, #111); border: 2px solid var(--color-fg, #111); border-radius: 1rem; font-family: Figtree, system-ui, sans-serif; overflow: hidden; } .ds-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; padding: 0.875rem 1.25rem; border-bottom: 2px solid var(--color-fg, #111); } .ds-dialog-title { margin: 0; font-size: 1.125rem; font-weight: 600; } .ds-dialog-close { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; background: transparent; color: inherit; border: 2px solid var(--color-fg, #111); border-radius: 0.625rem; cursor: pointer; transition: background-color .15s, color .15s; } .ds-dialog-close svg { width: 1rem; height: 1rem; } .ds-dialog-close:hover { background: var(--color-fg, #111); color: var(--color-bg, #fff); } .ds-dialog-close:focus-visible { outline: 3px solid var(--color-blue, #0900ff); outline-offset: 3px; } .ds-dialog-body { padding: 1.25rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Il manifesto serigrafato",
+    "overview": "Il sistema si comporta come una stampa serigrafica a pochi inchiostri. I colori sono piatti e pieni, senza sfumature: una campitura è un passaggio di colore, non una superficie illuminata. L'ombra dura colorata che sta sotto quasi ogni elemento — 0.5rem 0.5rem 0 di un colore della palette, blur zero — è il secondo inchiostro stampato fuori registro. Non simula la luce e non misura una gerarchia: è una forma grafica che dà peso. Al passaggio del mouse l'offset cresce perché l'elemento si stacca dal foglio, non perché una fonte luminosa si sia spostata.\n\nIl carattere display è unicase: tutte le lettere hanno la stessa altezza, come in un carattere da manifesto intagliato più che composto. Le card stanno leggermente storte, di uno o due gradi, e respirano con micro-animazioni continue — la carta appena stampata non è mai perfettamente allineata. Questo è il registro del sito pubblico, dove il design è parte dell'argomentazione.\n\nL'area riservata parla lo stesso dialetto con la carta ferma: identica palette, identico carattere, ma nessuna rotazione, nessuna animazione in loop, card squadrate con bordo nero da 2px. È uno strumento di lavoro, e la precisione vale più dell'espressione. La differenza è deliberata e va mantenuta.",
+    "keyCharacteristics": [
+      "Inchiostri piatti e saturi, mai gradient, mai texture",
+      "Ombre dure a blur zero in colore di palette, mai rgba nera sfocata",
+      "Display unicase (Dazzle Unicase) contro un corpo testo neutro (Figtree)",
+      "Bordi neri da 2px come tratto di contorno, non come decorazione",
+      "Rotazioni di 1–2° e micro-motion perpetuo sul pubblico; zero su entrambi nell’area riservata",
+      "Scala interamente fluida in vw, senza tetto superiore"
+    ],
+    "rules": [
+      {
+        "name": "La Regola delle Coppie Verificate",
+        "body": "Ogni accoppiamento testo/fondo è già stato misurato: nero su Rosso Insegna 5.95:1, nero su Giallo 13.05:1, nero su Rosa 11.50:1, nero su Ciano 15.43:1, Blu su Giallo 5.91:1, Blu su Rosa 5.21:1, Blu su Ciano 6.99:1, Giallo su Blu 5.91:1, bianco su Blu 8.55:1. Queste passano AA su qualsiasi corpo. Fuori da questa lista si misura prima di scrivere la classe.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola del Fondo Pieno",
+        "body": "Un accento è una campitura intera — una sezione, una card, un bottone — oppure non c’è. Non esiste testo colorato su bianco in Rosso Insegna, Giallo o Rosa: nessuno dei tre raggiunge 4.5:1 sul foglio.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola del Rosso Doppio",
+        "body": "Due rossi, due mestieri. Il Rosso Insegna è sfondo e non diventa mai testo; il Rosso Segnale è testo e non diventa mai sfondo.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola dell’Occhiello",
+        "body": "Ogni sezione del sito pubblico si apre con una Label in maiuscolo spaziato sopra la Headline. È il sommario del manifesto e precede sempre il titolo.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regola dei Due Caratteri",
+        "body": "Dazzle Unicase su H1 e H2, Figtree su tutto il resto. Un terzo carattere non entra, e il display non si usa per il corpo nemmeno su una card.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regola dell’Unità Coerente",
+        "body": "Dentro lo stesso elemento, larghezze e padding devono crescere insieme. Una larghezza in rem accanto a un padding in vw diverge sopra i 1920px e il contenuto si tronca. O entrambi fluidi, o entrambi fissi.",
+        "section": "layout"
+      },
+      {
+        "name": "La Regola del Niente px",
+        "body": "Nel markup non si scrivono misure in px. Restano in px solo i bordi da 1–2px, l’anello di focus da 3px e i breakpoint.",
+        "section": "layout"
+      },
+      {
+        "name": "La Regola del Blur Zero",
+        "body": "Il terzo valore di ogni box-shadow è 0. Non esistono ombre sfocate, non esistono ombre in rgba nero.",
+        "section": "elevation"
+      },
+      {
+        "name": "La Regola dell’Ombra in Palette",
+        "body": "Il colore di un’ombra viene da una variabile --color-*. Un’ombra non introduce mai un colore che non sia già nel sistema.",
+        "section": "elevation"
+      },
+      {
+        "name": "La Regola del Foglio Fermo",
+        "body": "Nell’area riservata la rotazione è zero. Niente card storte dove si inseriscono dati.",
+        "section": "shapes"
+      },
+      {
+        "name": "La Regola dei 44",
+        "body": "Ogni controllo dell’area riservata è alto esattamente 2.75rem (44px), e il quadrato icona è anche largo 2.75rem. L’altezza e il padding orizzontale sono fissi in rem, non fluidi: un py-fluid-* su un bottone lo fa crescere fino a 57px a 2560 mentre il quadrato icona resta a 44, e la riga di comandi si disallinea. I campi e i link della navigazione seguono la stessa misura.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do usare le classi utility di Tailwind direttamente nel markup. I token vivono nel blocco @theme di src/styles/global.css e non si duplicano in classi CSS custom.",
+      "Do dare a ogni animazione un motion-reduce:animate-none o motion-reduce:transform-none esplicito.",
+      "Do aprire ogni sezione del sito pubblico con l’occhiello in maiuscolo spaziato prima del titolo.",
+      "Do costruire la profondità con l’offset dell’ombra dura e la traslazione, mai con l’opacità o la sfocatura.",
+      "Do verificare il contrasto prima di accoppiare un testo a un accento, e partire dalla lista delle coppie già misurate.",
+      "Do tenere la rotazione e il micro-motion sul sito pubblico e fuori dall’area riservata."
+    ],
+    "donts": [
+      "Don’t usare ombre sfocate o in rgba nero. Il blur è sempre 0 e il colore viene da una --color-*.",
+      "Don’t mettere testo in Rosso Insegna, Giallo Fluorescente o Rosa Carta su fondo bianco: nessuno dei tre arriva a 4.5:1.",
+      "Don’t mettere testo bianco, giallo o rosa sul Rosso Insegna. Su quella campitura va il nero.",
+      "Don’t introdurre gradient, texture, glassmorphism o ombre morbide: è il sito-agenzia blu e grigio, l’anti-riferimento dichiarato.",
+      "Don’t smorzare il sistema verso il template SaaS — grigio chiaro, un solo accento timido, bordi da 1px. La saturazione è il punto.",
+      "Don’t scambiare la saturazione per licenza di caos: ogni colore acceso sta dentro una gerarchia, e un testo illeggibile non è uno stile.",
+      "Don’t aggiungere un terzo carattere tipografico, né usare Dazzle Unicase sotto l’H2.",
+      "Don’t scrivere misure in px nel markup, tranne bordi, anello di focus e breakpoint.",
+      "Don’t mescolare larghezze in rem e padding in vw sullo stesso elemento.",
+      "Don’t scrivere commenti nel codice, nemmeno per separare le sezioni di una pagina."
+    ]
+  }
+}
