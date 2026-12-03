@@ -39,10 +39,17 @@ export interface Periodo {
 
 export interface Ora {
   id: string;
-  periodoId: string;
+  progettoId: string;
+  periodoId: string | null;
   data: string | null;
   ore: number;
   nota: string | null;
+}
+
+export interface ReportToken {
+  id: string;
+  token: string;
+  creatoIl: string | null;
 }
 
 export interface Scadenza {

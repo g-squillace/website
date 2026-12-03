@@ -7,6 +7,7 @@ import Dialog from '../../../../components/gestionale/Dialog.astro';
 import DialogController from '../../../../components/gestionale/DialogController.astro';
 import Field from '../../../../components/gestionale/Field.astro';
 import IconButton from '../../../../components/gestionale/IconButton.astro';
+import CopiaController from '../../../../components/gestionale/CopiaController.astro';
 import Nav from '../../../../components/gestionale/Nav.astro';
 import ReportDownloader from '../../../../components/gestionale/ReportDownloader.astro';
 import StatoBadge from '../../../../components/gestionale/StatoBadge.astro';
@@ -16,14 +17,17 @@ import { isAuthenticated, loginPath } from '../../../../lib/report/auth';
 import {
   createOra,
   createPeriodo,
+  createReportToken,
   createScadenza,
   deleteOra,
   deletePeriodo,
   deleteScadenza,
   fetchCliente,
+  fetchLavorazioni,
   fetchOre,
   fetchPeriodi,
   fetchProgetto,
+  fetchReportToken,
   fetchScadenze,
   updateOra,
   updatePeriodo,
@@ -39,7 +43,14 @@ import {
   oggi,
   optionalField,
 } from '../../../../lib/gestionale/format';
-import type { Cliente, Ora, Periodo, Progetto, Scadenza } from '../../../../lib/gestionale/types';
+import type {
+  Cliente,
+  Ora,
+  Periodo,
+  Progetto,
+  ReportToken,
+  Scadenza,
+} from '../../../../lib/gestionale/types';
 
 if (!(await isAuthenticated(Astro.cookies))) {
   return Astro.redirect(loginPath(Astro.url), 302);
@@ -89,8 +100,16 @@ if (Astro.request.method === 'POST') {
         ore,
         nota: optionalField(form, 'nota'),
       };
-      if (intent === 'ora.create') await createOra(id, input);
+      if (intent === 'ora.create') await createOra(progettoId, id, input);
       else await updateOra(id, input);
+    } else if (intent === 'lavorazione.create') {
+      const ore = numberField(form, 'ore');
+      if (ore === null || ore <= 0) return back('Inserisci un numero di ore maggiore di zero.');
+      const nota = optionalField(form, 'nota');
+      if (nota === null) return back('Scrivi cosa hai fatto: è la riga che legge il cliente.');
+      await createOra(progettoId, null, { data: optionalField(form, 'data'), ore, nota });
+    } else if (intent === 'token.create') {
+      await createReportToken(progettoId);
     } else if (intent === 'ora.delete' && id.length > 0) {
       await deleteOra(id);
     } else {
@@ -109,6 +128,8 @@ let cliente: Cliente | null = null;
 let scadenze: Scadenza[] = [];
 let periodi: Periodo[] = [];
 let ore: Ora[] = [];
+let lavorazioni: Ora[] = [];
+let reportToken: ReportToken | null = null;
 let loadError: string | null = null;
 
 if (missing.length === 0) {
@@ -123,7 +144,14 @@ if (missing.length === 0) {
       cliente = clienteData;
       scadenze = scadenzeData;
       periodi = periodiData;
-      ore = await fetchOre(periodi.map((periodo) => periodo.id));
+      const [oreData, lavorazioniData, tokenData] = await Promise.all([
+        fetchOre(periodi.map((periodo) => periodo.id)),
+        fetchLavorazioni(progettoId),
+        fetchReportToken(progettoId),
+      ]);
+      ore = oreData;
+      lavorazioni = lavorazioniData;
+      reportToken = tokenData;
     }
   } catch (error) {
     loadError = errorMessage(error, 'Non riesco a leggere il progetto.');
@@ -136,6 +164,7 @@ if (missing.length === 0 && progetto === null && loadError === null) {
 
 const orePerPeriodo = new Map<string, Ora[]>();
 for (const riga of ore) {
+  if (riga.periodoId === null) continue;
   const elenco = orePerPeriodo.get(riga.periodoId) ?? [];
   elenco.push(riga);
   orePerPeriodo.set(riga.periodoId, elenco);
@@ -165,6 +194,7 @@ const periodiView = periodi.map((periodo) => {
   };
 });
 
+const oreLavorazioni = lavorazioni.reduce((sum, riga) => sum + riga.ore, 0);
 const totaleScadenze = scadenze.reduce((sum, scadenza) => sum + scadenza.importo, 0);
 const actionError = Astro.url.searchParams.get('errore');
 
@@ -463,6 +493,131 @@ const actionError = Astro.url.searchParams.get('errore');
               </ul>
             )}
           </section>
+
+          <section class="flex flex-col gap-fluid-4">
+            <div>
+              <h2 class="font-display text-3xl">Lavorazioni fuori contratto</h2>
+              <p class="mt-fluid-2 max-w-prose text-muted">
+                Lavori singoli, non scalati da un monte ore. Il cliente le vede nel suo cruscotto:
+                la nota è il testo che legge lui.
+              </p>
+            </div>
+
+            <form method="POST" class="flex flex-wrap items-end gap-fluid-3">
+              <input type="hidden" name="intent" value="lavorazione.create" />
+              <div class="w-52">
+                <Field
+                  id="lavorazione-nuova-data"
+                  name="data"
+                  label="Data"
+                  type="date"
+                  value={oggi()}
+                />
+              </div>
+              <div class="w-28">
+                <Field
+                  id="lavorazione-nuova-ore"
+                  name="ore"
+                  label="Ore"
+                  type="number"
+                  min="0"
+                  step="0.25"
+                  required
+                />
+              </div>
+              <div class="min-w-48 flex-1">
+                <Field
+                  id="lavorazione-nuova-nota"
+                  name="nota"
+                  label="Cosa hai fatto"
+                  required
+                />
+              </div>
+              <button type="submit" class={primaryButton}>Aggiungi lavorazione</button>
+            </form>
+
+            {lavorazioni.length === 0 ? (
+              <p class="text-muted">
+                Nessuna lavorazione registrata fuori da un periodo di assistenza.
+              </p>
+            ) : (
+              <div class="rounded-lg border-2 border-fg bg-bg p-fluid-5">
+                <p class="text-sm text-muted">
+                  {lavorazioni.length} {lavorazioni.length === 1 ? 'lavorazione' : 'lavorazioni'},{' '}
+                  {formatOre(oreLavorazioni)} in tutto
+                </p>
+                <ul class="mt-fluid-3 list-none p-0 sm:grid sm:grid-cols-[auto_auto_1fr_auto]">
+                  {lavorazioni.map((riga) => (
+                    <li class="flex flex-wrap items-center gap-x-fluid-3 gap-y-fluid-1 border-t border-border py-fluid-1 text-sm sm:col-span-4 sm:grid sm:grid-cols-subgrid">
+                      <span class="text-muted tabular-nums">{formatData(riga.data)}</span>
+                      <span class="font-semibold tabular-nums">{formatOre(riga.ore)}</span>
+                      <span class="text-muted">{riga.nota ?? ''}</span>
+                      <div class="ml-auto flex gap-fluid-2 sm:ml-0 sm:justify-end">
+                        <IconButton
+                          type="button"
+                          data-dialog-open={`lavorazione-${riga.id}`}
+                          icona="modifica"
+                          tooltip="Modifica"
+                          label={`Modifica le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                        />
+                        <form method="POST" data-confirm="Eliminare questa lavorazione?">
+                          <input type="hidden" name="intent" value="ora.delete" />
+                          <input type="hidden" name="id" value={riga.id} />
+                          <IconButton
+                            type="submit"
+                            icona="elimina"
+                            tono="danger"
+                            tooltip="Elimina"
+                            label={`Elimina le ${formatOre(riga.ore)} del ${formatData(riga.data)}`}
+                          />
+                        </form>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          <section class="flex flex-col gap-fluid-4">
+            <div>
+              <h2 class="font-display text-3xl">Lettura dal cruscotto del cliente</h2>
+              <p class="mt-fluid-2 max-w-prose text-muted">
+                Il cruscotto del cliente legge le lavorazioni di questo progetto con un token.
+                Vale solo per questo progetto e solo in lettura.
+              </p>
+            </div>
+
+            {reportToken === null ? (
+              <form method="POST">
+                <input type="hidden" name="intent" value="token.create" />
+                <button type="submit" class={primaryButton}>Genera il token</button>
+              </form>
+            ) : (
+              <div class="flex flex-col gap-fluid-4 rounded-lg border-2 border-fg bg-bg p-fluid-5">
+                <div class="flex flex-wrap items-baseline gap-fluid-2 text-sm">
+                  <span class="text-muted">Progetto</span>
+                  <span class="font-mono break-all">{progettoId}</span>
+                </div>
+                <div class="flex flex-col gap-fluid-2">
+                  <label for="token-cruscotto" class="text-sm font-semibold">Token</label>
+                  <textarea
+                    id="token-cruscotto"
+                    readonly
+                    rows="2"
+                    class="w-full rounded-lg border-2 border-fg bg-surface p-fluid-3 font-mono text-sm"
+                    >{reportToken.token}</textarea
+                  >
+                </div>
+                <div class="flex flex-wrap items-center gap-fluid-3">
+                  <button type="button" data-copia="token-cruscotto" class={quietButton}>
+                    Copia il token
+                  </button>
+                  <p id="token-cruscotto-esito" role="status" class="text-sm text-muted" />
+                </div>
+              </div>
+            )}
+          </section>
         </>
       )
     }
@@ -603,7 +758,7 @@ const actionError = Astro.url.searchParams.get('errore');
   }
 
   {
-    ore.map((riga) => (
+    [...ore, ...lavorazioni].map((riga) => (
       <Dialog id={`lavorazione-${riga.id}`} title="Modifica lavorazione">
         <form method="POST" class="flex flex-col gap-fluid-4">
           <input type="hidden" name="intent" value="ora.update" />
@@ -640,5 +795,6 @@ const actionError = Astro.url.searchParams.get('errore');
   }
 
   <DialogController />
+  <CopiaController />
   <ReportDownloader />
 </PrivateLayout>

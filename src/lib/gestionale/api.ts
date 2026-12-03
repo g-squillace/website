@@ -19,6 +19,7 @@ import {
   type PeriodoInput,
   type Progetto,
   type ProgettoInput,
+  type ReportToken,
   type Prospect,
   type ProspectInput,
   type ProspectStato,
@@ -61,9 +62,23 @@ function toPeriodo(row: Record<string, unknown>): Periodo | null {
 
 function toOra(row: Record<string, unknown>): Ora | null {
   const id = text(row.id);
-  const periodoId = text(row.periodo_assistenza_id);
-  if (id === null || periodoId === null) return null;
-  return { id, periodoId, data: text(row.data), ore: amount(row.ore), nota: text(row.nota) };
+  const progettoId = text(row.progetto_id);
+  if (id === null || progettoId === null) return null;
+  return {
+    id,
+    progettoId,
+    periodoId: text(row.periodo_assistenza_id),
+    data: text(row.data),
+    ore: amount(row.ore),
+    nota: text(row.nota),
+  };
+}
+
+function toReportToken(row: Record<string, unknown>): ReportToken | null {
+  const id = text(row.id);
+  const token = text(row.token);
+  if (id === null || token === null) return null;
+  return { id, token, creatoIl: text(row.created_at) };
 }
 
 function toScadenza(row: Record<string, unknown>): Scadenza | null {
@@ -213,14 +228,52 @@ export async function deletePeriodo(id: string): Promise<void> {
   await query('periodi_assistenza', { method: 'DELETE', query: { id: `eq.${id}` } });
 }
 
-export async function createOra(periodoId: string, input: OraInput): Promise<void> {
+export async function createOra(
+  progettoId: string,
+  periodoId: string | null,
+  input: OraInput,
+): Promise<void> {
   await query('ore_lavoro', {
     method: 'POST',
     body: {
+      progetto_id: progettoId,
       periodo_assistenza_id: periodoId,
       data: input.data,
       ore: input.ore,
       nota: input.nota,
+      user_id: await currentUserId(),
+    },
+  });
+}
+
+export async function fetchLavorazioni(progettoId: string): Promise<Ora[]> {
+  return collect(
+    await query('ore_lavoro', {
+      query: {
+        select: '*',
+        progetto_id: `eq.${progettoId}`,
+        periodo_assistenza_id: 'is.null',
+        order: 'data.desc',
+      },
+    }),
+    toOra,
+  );
+}
+
+export async function fetchReportToken(progettoId: string): Promise<ReportToken | null> {
+  const payload = await query('report_tokens', {
+    query: { select: '*', progetto_id: `eq.${progettoId}`, limit: '1' },
+  });
+  const row = firstRow(payload);
+  return row === null ? null : toReportToken(row);
+}
+
+export async function createReportToken(progettoId: string): Promise<void> {
+  await query('report_tokens', {
+    method: 'POST',
+    body: {
+      progetto_id: progettoId,
+      token: globalThis.crypto.randomUUID().replace(/-/g, ''),
       user_id: await currentUserId(),
     },
   });
