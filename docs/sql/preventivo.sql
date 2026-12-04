@@ -5,6 +5,7 @@ create table if not exists public.preventivo (
   titolo text not null,
   tipo text not null check (tipo in ('landing', 'vetrina')),
   wireframe boolean not null default true,
+  moodboard boolean not null default true,
   cms boolean not null default false,
   ecommerce boolean not null default false,
   brand boolean not null default false,
@@ -15,6 +16,9 @@ create table if not exists public.preventivo (
   totale numeric(10, 2) not null default 0,
   created_at timestamptz not null default now()
 );
+
+alter table public.preventivo
+  add column if not exists moodboard boolean not null default true;
 
 alter table public.preventivo enable row level security;
 

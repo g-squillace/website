@@ -500,6 +500,7 @@ function toPreventivoSalvato(row: Record<string, unknown>): PreventivoSalvato | 
     scelta: {
       tipo: toTipoSito(row.tipo),
       wireframe: flag(row.wireframe),
+      moodboard: flag(row.moodboard),
       cms: flag(row.cms),
       ecommerce: flag(row.ecommerce),
       brand: flag(row.brand),
@@ -526,6 +527,7 @@ export async function createPreventivo(input: PreventivoSalvatoInput): Promise<v
       titolo: input.titolo,
       tipo: input.scelta.tipo,
       wireframe: input.scelta.wireframe,
+      moodboard: input.scelta.moodboard,
       cms: input.scelta.cms,
       ecommerce: input.scelta.ecommerce,
       brand: input.scelta.brand,

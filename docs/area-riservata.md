@@ -103,8 +103,8 @@ pronto da incollare in una mail.
 l'unico punto da toccare per cambiare una cifra. Sono prezzi lordi in regime
 forfettario, senza IVA.
 
-**Moduli.** Il wireframe è acceso di default e si può togliere. Moodboard e
-sviluppo sono sempre inclusi e non si disattivano. Il CMS è opzionale.
+**Moduli.** Wireframe e moodboard sono accesi di default e si possono
+togliere. Lo sviluppo è sempre incluso e non si disattiva. Il CMS è opzionale.
 L'e-commerce compare solo sul sito vetrina e si somma allo sviluppo.
 
 **Cliente.** Sconosciuto paga pieno; conoscente sconta fra il 20% e il 30%
@@ -113,9 +113,9 @@ pieno e il riepilogo mostra a parte la commissione del 10% da riconoscere.
 `scontoAmmesso` tiene lo sconto dentro la forchetta anche se arriva un valore
 fuori range dal form.
 
-**Riepilogo.** Voce per voce, sconto, totale, marca da bollo da 2 € sopra i
-77,47 €, netto stimato all'80% del lordo. La percentuale del netto e quella
-della commissione stanno anche loro in `LISTINO`.
+**Riepilogo.** Voce per voce, sconto, totale e netto stimato all'80% del
+lordo. La percentuale del netto e quella della commissione stanno anche loro
+in `LISTINO`.
 
 **Salvataggio.** «Salva preventivo» registra la configurazione, non il
 risultato: il totale è una fotografia, le voci si ricalcolano dal listino

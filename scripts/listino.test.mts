@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LISTINO,
   SCELTA_INIZIALE,
   calcolaPreventivo,
   scontoAmmesso,
@@ -19,17 +18,28 @@ const scelta = (patch: Partial<SceltaPreventivo> = {}): SceltaPreventivo => ({
 test('il sito vetrina di base somma wireframe, moodboard e sviluppo', () => {
   const preventivo = calcolaPreventivo(scelta());
   assert.equal(preventivo.listino, 1000);
-  assert.equal(preventivo.imponibile, 1000);
+  assert.equal(preventivo.totale, 1000);
   assert.equal(preventivo.nettoStimato, 800);
 });
 
-test('moodboard e sviluppo restano anche senza wireframe', () => {
+test('senza wireframe restano moodboard e sviluppo', () => {
   const preventivo = calcolaPreventivo(scelta({ tipo: 'landing', wireframe: false }));
   assert.deepEqual(
     preventivo.voci.map((voce) => voce.label),
     ['Moodboard', 'Sviluppo'],
   );
   assert.equal(preventivo.listino, 440);
+});
+
+test('lo sviluppo resta anche togliendo wireframe e moodboard', () => {
+  const preventivo = calcolaPreventivo(
+    scelta({ tipo: 'landing', wireframe: false, moodboard: false }),
+  );
+  assert.deepEqual(
+    preventivo.voci.map((voce) => voce.label),
+    ['Sviluppo'],
+  );
+  assert.equal(preventivo.listino, 310);
 });
 
 test("l'e-commerce aumenta lo sviluppo solo sul sito vetrina", () => {
@@ -39,13 +49,11 @@ test("l'e-commerce aumenta lo sviluppo solo sul sito vetrina", () => {
   assert.equal(landing.listino, 630);
 });
 
-test('il conoscente sconta sul totale e il bollo resta fuori dallo sconto', () => {
+test('il conoscente sconta sul totale di listino', () => {
   const preventivo = calcolaPreventivo(scelta({ cms: true, cliente: 'conoscente', sconto: 25 }));
   assert.equal(preventivo.listino, 1250);
-  assert.equal(preventivo.scontoImporto, 312.5);
-  assert.equal(preventivo.imponibile, 937.5);
-  assert.equal(preventivo.marcaDaBollo, 2);
-  assert.equal(preventivo.totale, 939.5);
+  assert.equal(preventivo.scontoImporto, 313);
+  assert.equal(preventivo.totale, 937);
 });
 
 test('lo sconto resta dentro la forchetta del tipo di cliente', () => {
@@ -58,7 +66,7 @@ test('lo sconto resta dentro la forchetta del tipo di cliente', () => {
 test('il segnalatore paga pieno e lascia una commissione del dieci per cento', () => {
   const preventivo = calcolaPreventivo(scelta({ cliente: 'segnalatore', sconto: 20 }));
   assert.equal(preventivo.sconto, 0);
-  assert.equal(preventivo.imponibile, 1000);
+  assert.equal(preventivo.totale, 1000);
   assert.equal(preventivo.commissione, 100);
 });
 
@@ -78,12 +86,33 @@ test('zero ore di assistenza non produce nessuna riga', () => {
   assert.ok(!labels.includes('Assistenza'));
 });
 
-test('ogni configurazione supera la soglia della marca da bollo', () => {
+test('il preventivo più basso possibile è il solo sviluppo di una landing', () => {
   const minimo = calcolaPreventivo(
-    scelta({ tipo: 'landing', wireframe: false, cliente: 'conoscente', sconto: 30 }),
+    scelta({
+      tipo: 'landing',
+      wireframe: false,
+      moodboard: false,
+      cliente: 'conoscente',
+      sconto: 30,
+    }),
   );
-  assert.ok(minimo.imponibile > LISTINO.marcaDaBollo.oltre);
-  assert.equal(minimo.marcaDaBollo, 2);
+  assert.equal(minimo.listino, 310);
+  assert.equal(minimo.totale, 217);
+});
+
+test('gli importi sono sempre euro interi', () => {
+  const preventivo = calcolaPreventivo(
+    scelta({ cms: true, oreAssistenza: 0.25, cliente: 'agenzia', sconto: 13 }),
+  );
+  for (const valore of [
+    preventivo.listino,
+    preventivo.scontoImporto,
+    preventivo.totale,
+    preventivo.nettoStimato,
+    ...preventivo.voci.map((voce) => voce.importo),
+  ]) {
+    assert.equal(Number.isInteger(valore), true, `${valore} non è intero`);
+  }
 });
 
 test('il testo porta le diciture obbligatorie', () => {

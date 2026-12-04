@@ -1,5 +1,5 @@
 <script>
-  import { formatEuro } from '../../lib/gestionale/format';
+  import { formatEuroIntero } from '../../lib/gestionale/format';
   import {
     LISTINO,
     calcolaPreventivo,
@@ -50,7 +50,7 @@
       }
       const importo = document.createElement('dd');
       importo.className = 'font-semibold tabular-nums';
-      importo.textContent = formatEuro(voce.importo);
+      importo.textContent = formatEuroIntero(voce.importo);
       riga.append(nome, importo);
       return riga;
     };
@@ -86,6 +86,7 @@
       return {
         tipo,
         wireframe: dati.get('wireframe') !== null,
+        moodboard: dati.get('moodboard') !== null,
         cms: dati.get('cms') !== null,
         ecommerce: dati.get('ecommerce') !== null && ecommerceDisponibile(tipo),
         brand: dati.get('brand') !== null,
@@ -108,18 +109,14 @@
 
       scrivi('sconto-valore', `${preventivo.sconto}%`);
       mostra('riga-listino', preventivo.sconto > 0);
-      scrivi('tot-listino', formatEuro(preventivo.listino));
+      scrivi('tot-listino', formatEuroIntero(preventivo.listino));
       mostra('riga-sconto', preventivo.sconto > 0);
       scrivi('tot-sconto-label', `Sconto ${preventivo.sconto}%`);
-      scrivi('tot-sconto', `-${formatEuro(preventivo.scontoImporto)}`);
-      scrivi('tot-totale', formatEuro(preventivo.imponibile));
-      mostra('riga-bollo', preventivo.marcaDaBollo > 0);
-      scrivi('tot-bollo', formatEuro(preventivo.marcaDaBollo));
-      mostra('riga-dapagare', preventivo.marcaDaBollo > 0);
-      scrivi('tot-dapagare', formatEuro(preventivo.totale));
-      scrivi('tot-netto', formatEuro(preventivo.nettoStimato));
+      scrivi('tot-sconto', `-${formatEuroIntero(preventivo.scontoImporto)}`);
+      scrivi('tot-totale', formatEuroIntero(preventivo.totale));
+      scrivi('tot-netto', formatEuroIntero(preventivo.nettoStimato));
       mostra('riga-commissione', preventivo.commissione > 0);
-      scrivi('tot-commissione', formatEuro(preventivo.commissione));
+      scrivi('tot-commissione', formatEuroIntero(preventivo.commissione));
 
       if (testo instanceof HTMLTextAreaElement) {
         testo.value = testoPreventivo(scelta, preventivo);

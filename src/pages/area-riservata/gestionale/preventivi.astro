@@ -24,7 +24,7 @@ import {
   checkboxField,
   field,
   formatData,
-  formatEuro,
+  formatEuroIntero,
   numberField,
   optionalField,
 } from '../../../lib/gestionale/format';
@@ -52,6 +52,7 @@ const queryScelta = (scelta: SceltaPreventivo): string =>
   new URLSearchParams({
     tipo: scelta.tipo,
     wireframe: String(scelta.wireframe),
+    moodboard: String(scelta.moodboard),
     cms: String(scelta.cms),
     ecommerce: String(scelta.ecommerce),
     brand: String(scelta.brand),
@@ -66,6 +67,7 @@ const back = (message: string | null): Response =>
 const readScelta = (form: FormData): SceltaPreventivo => ({
   tipo: toTipoSito(field(form, 'tipo')),
   wireframe: checkboxField(form, 'wireframe'),
+  moodboard: checkboxField(form, 'moodboard'),
   cms: checkboxField(form, 'cms'),
   ecommerce: checkboxField(form, 'ecommerce'),
   brand: checkboxField(form, 'brand'),
@@ -139,6 +141,7 @@ const scelta: SceltaPreventivo =
     : {
         tipo: toTipoSito(parametri.get('tipo') ?? SCELTA_INIZIALE.tipo),
         wireframe: flagParametro('wireframe', SCELTA_INIZIALE.wireframe),
+        moodboard: flagParametro('moodboard', SCELTA_INIZIALE.moodboard),
         cms: flagParametro('cms', SCELTA_INIZIALE.cms),
         ecommerce: flagParametro('ecommerce', SCELTA_INIZIALE.ecommerce),
         brand: flagParametro('brand', SCELTA_INIZIALE.brand),
@@ -258,6 +261,17 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
               <span>Wireframe</span>
             </label>
 
+            <label class={sceltaOpzionale}>
+              <input
+                type="checkbox"
+                id="moodboard"
+                name="moodboard"
+                checked={scelta.moodboard}
+                class={casella}
+              />
+              <span>Moodboard</span>
+            </label>
+
             <p class="flex min-h-11 items-center gap-fluid-3 text-sm text-muted">
               <svg
                 viewBox="0 0 24 24"
@@ -271,7 +285,7 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
               >
                 <path d="M4 12.5l5.5 5.5L20 6.5" />
               </svg>
-              <span>Moodboard e sviluppo, sempre inclusi</span>
+              <span>Sviluppo, sempre incluso</span>
             </p>
 
             <label class={sceltaOpzionale}>
@@ -383,7 +397,7 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
                     {voce.label}
                     {voce.nota !== null && <span class="text-muted"> ({voce.nota})</span>}
                   </dt>
-                  <dd class="font-semibold tabular-nums">{formatEuro(voce.importo)}</dd>
+                  <dd class="font-semibold tabular-nums">{formatEuroIntero(voce.importo)}</dd>
                 </div>
               ))
             }
@@ -393,14 +407,14 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
             <div id="riga-listino" hidden={preventivo.sconto === 0} class={rigaTotale}>
               <dt class="text-muted">Totale di listino</dt>
               <dd id="tot-listino" class="tabular-nums text-muted">
-                {formatEuro(preventivo.listino)}
+                {formatEuroIntero(preventivo.listino)}
               </dd>
             </div>
 
             <div id="riga-sconto" hidden={preventivo.sconto === 0} class={rigaTotale}>
               <dt id="tot-sconto-label">Sconto {preventivo.sconto}%</dt>
               <dd id="tot-sconto" class="font-semibold tabular-nums">
-                -{formatEuro(preventivo.scontoImporto)}
+                -{formatEuroIntero(preventivo.scontoImporto)}
               </dd>
             </div>
 
@@ -410,33 +424,21 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
             >
               <dt class="font-semibold">Totale</dt>
               <dd id="tot-totale" class="font-display text-3xl tabular-nums">
-                {formatEuro(preventivo.imponibile)}
-              </dd>
-            </div>
-
-            <div id="riga-bollo" hidden={preventivo.marcaDaBollo === 0} class={rigaTotale}>
-              <dt class="text-muted">Marca da bollo</dt>
-              <dd id="tot-bollo" class="tabular-nums">{formatEuro(preventivo.marcaDaBollo)}</dd>
-            </div>
-
-            <div id="riga-dapagare" hidden={preventivo.marcaDaBollo === 0} class={rigaTotale}>
-              <dt class="font-semibold">Totale da pagare</dt>
-              <dd id="tot-dapagare" class="font-semibold tabular-nums">
-                {formatEuro(preventivo.totale)}
+                {formatEuroIntero(preventivo.totale)}
               </dd>
             </div>
 
             <div class={`${rigaTotale} mt-fluid-2 border-t border-border`}>
               <dt class="text-muted">Netto stimato ({quotaNetta}%)</dt>
               <dd id="tot-netto" class="tabular-nums text-muted">
-                {formatEuro(preventivo.nettoStimato)}
+                {formatEuroIntero(preventivo.nettoStimato)}
               </dd>
             </div>
 
             <div id="riga-commissione" hidden={preventivo.commissione === 0} class={rigaTotale}>
               <dt class="text-muted">Commissione al segnalatore ({quotaCommissione}%)</dt>
               <dd id="tot-commissione" class="tabular-nums text-muted">
-                {formatEuro(preventivo.commissione)}
+                {formatEuroIntero(preventivo.commissione)}
               </dd>
             </div>
           </dl>
@@ -502,7 +504,7 @@ const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-
                 </a>
                 <span class="text-muted">{nomeProspect(item.prospectId)}</span>
                 <span class="text-muted tabular-nums">{formatData(item.creatoIl)}</span>
-                <span class="font-semibold tabular-nums">{formatEuro(item.totale)}</span>
+                <span class="font-semibold tabular-nums">{formatEuroIntero(item.totale)}</span>
                 <div class="ml-auto flex sm:ml-0 sm:justify-end">
                   <form method="POST" data-confirm="Eliminare questo preventivo?">
                     <input type="hidden" name="intent" value="delete" />

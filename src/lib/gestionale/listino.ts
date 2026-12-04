@@ -1,4 +1,4 @@
-import { formatEuro } from './format.ts';
+import { formatEuroIntero } from './format.ts';
 
 export const LISTINO = {
   siti: {
@@ -51,7 +51,6 @@ export const LISTINO = {
   },
   brand: 630,
   assistenzaOraria: 50,
-  marcaDaBollo: { oltre: 77.47, importo: 2 },
   quotaNetta: 0.8,
   commissioneSegnalatore: 0.1,
   compresiNelPrezzo: 'pagine aggiuntive, multilingua, SEO di base',
@@ -81,6 +80,7 @@ export function toTipoCliente(value: unknown): TipoCliente {
 export interface SceltaPreventivo {
   tipo: TipoSito;
   wireframe: boolean;
+  moodboard: boolean;
   cms: boolean;
   ecommerce: boolean;
   brand: boolean;
@@ -100,8 +100,6 @@ export interface Preventivo {
   listino: number;
   sconto: number;
   scontoImporto: number;
-  imponibile: number;
-  marcaDaBollo: number;
   totale: number;
   nettoStimato: number;
   commissione: number;
@@ -110,6 +108,7 @@ export interface Preventivo {
 export const SCELTA_INIZIALE: SceltaPreventivo = {
   tipo: 'vetrina',
   wireframe: true,
+  moodboard: true,
   cms: false,
   ecommerce: false,
   brand: false,
@@ -119,7 +118,7 @@ export const SCELTA_INIZIALE: SceltaPreventivo = {
 };
 
 function arrotonda(value: number): number {
-  return Math.round(value * 100) / 100;
+  return Math.round(value);
 }
 
 export function scontoAmmesso(cliente: TipoCliente, richiesto: number): number {
@@ -141,7 +140,9 @@ export function calcolaPreventivo(scelta: SceltaPreventivo): Preventivo {
   if (scelta.wireframe) {
     voci.push({ label: 'Wireframe', nota: null, importo: sito.wireframe });
   }
-  voci.push({ label: 'Moodboard', nota: 'sempre inclusa', importo: sito.moodboard });
+  if (scelta.moodboard) {
+    voci.push({ label: 'Moodboard', nota: null, importo: sito.moodboard });
+  }
   voci.push({
     label: 'Sviluppo',
     nota: ecommerce > 0 ? 'con e-commerce' : null,
@@ -164,22 +165,17 @@ export function calcolaPreventivo(scelta: SceltaPreventivo): Preventivo {
   const listino = arrotonda(voci.reduce((somma, voce) => somma + voce.importo, 0));
   const sconto = scontoAmmesso(scelta.cliente, scelta.sconto);
   const scontoImporto = arrotonda((listino * sconto) / 100);
-  const imponibile = arrotonda(listino - scontoImporto);
-  const marcaDaBollo = imponibile > LISTINO.marcaDaBollo.oltre ? LISTINO.marcaDaBollo.importo : 0;
+  const totale = arrotonda(listino - scontoImporto);
 
   return {
     voci,
     listino,
     sconto,
     scontoImporto,
-    imponibile,
-    marcaDaBollo,
-    totale: arrotonda(imponibile + marcaDaBollo),
-    nettoStimato: arrotonda(imponibile * LISTINO.quotaNetta),
+    totale,
+    nettoStimato: arrotonda(totale * LISTINO.quotaNetta),
     commissione:
-      scelta.cliente === 'segnalatore'
-        ? arrotonda(imponibile * LISTINO.commissioneSegnalatore)
-        : 0,
+      scelta.cliente === 'segnalatore' ? arrotonda(totale * LISTINO.commissioneSegnalatore) : 0,
   };
 }
 
@@ -188,19 +184,15 @@ export function testoPreventivo(scelta: SceltaPreventivo, preventivo: Preventivo
 
   for (const voce of preventivo.voci) {
     const etichetta = voce.nota === null ? voce.label : `${voce.label} (${voce.nota})`;
-    righe.push(`${etichetta}: ${formatEuro(voce.importo)}`);
+    righe.push(`${etichetta}: ${formatEuroIntero(voce.importo)}`);
   }
 
   righe.push('');
   if (preventivo.sconto > 0) {
-    righe.push(`Totale di listino: ${formatEuro(preventivo.listino)}`);
-    righe.push(`Sconto ${preventivo.sconto}%: -${formatEuro(preventivo.scontoImporto)}`);
+    righe.push(`Totale di listino: ${formatEuroIntero(preventivo.listino)}`);
+    righe.push(`Sconto ${preventivo.sconto}%: -${formatEuroIntero(preventivo.scontoImporto)}`);
   }
-  righe.push(`Totale: ${formatEuro(preventivo.imponibile)}`);
-  if (preventivo.marcaDaBollo > 0) {
-    righe.push(`Marca da bollo: ${formatEuro(preventivo.marcaDaBollo)}`);
-    righe.push(`Totale da pagare: ${formatEuro(preventivo.totale)}`);
-  }
+  righe.push(`Totale: ${formatEuroIntero(preventivo.totale)}`);
 
   righe.push('');
   righe.push(`Compresi nel prezzo: ${LISTINO.compresiNelPrezzo}.`);

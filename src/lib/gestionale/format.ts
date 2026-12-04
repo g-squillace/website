@@ -1,4 +1,10 @@
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+const euroIntero = new Intl.NumberFormat('it-IT', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
 const decimal = new Intl.NumberFormat('it-IT', {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
@@ -11,6 +17,10 @@ const giorno = new Intl.DateTimeFormat('it-IT', {
 
 export function formatEuro(value: number | null): string {
   return value === null ? '—' : euro.format(value);
+}
+
+export function formatEuroIntero(value: number | null): string {
+  return value === null ? '—' : euroIntero.format(value);
 }
 
 export function formatOre(value: number): string {
