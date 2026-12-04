@@ -8,6 +8,7 @@ import {
   rows,
   text,
 } from './supabase';
+import { toTipoCliente, toTipoSito } from './listino.ts';
 import {
   toProgettoStato,
   toProspectStato,
@@ -17,6 +18,8 @@ import {
   type OraInput,
   type Periodo,
   type PeriodoInput,
+  type PreventivoSalvato,
+  type PreventivoSalvatoInput,
   type Progetto,
   type ProgettoInput,
   type ReportToken,
@@ -482,4 +485,58 @@ export async function creaLavoroDaProspect(prospect: Prospect): Promise<void> {
     },
   });
   await patchProspect(prospect.id, { stato: 'chiuso' });
+}
+
+function toPreventivoSalvato(row: Record<string, unknown>): PreventivoSalvato | null {
+  const id = text(row.id);
+  const titolo = text(row.titolo);
+  if (id === null || titolo === null) return null;
+  return {
+    id,
+    prospectId: text(row.prospect_id),
+    titolo,
+    totale: amount(row.totale),
+    creatoIl: text(row.created_at),
+    scelta: {
+      tipo: toTipoSito(row.tipo),
+      wireframe: flag(row.wireframe),
+      cms: flag(row.cms),
+      ecommerce: flag(row.ecommerce),
+      brand: flag(row.brand),
+      oreAssistenza: amount(row.ore_assistenza),
+      cliente: toTipoCliente(row.cliente),
+      sconto: amount(row.sconto),
+    },
+  };
+}
+
+export async function fetchPreventivi(): Promise<PreventivoSalvato[]> {
+  return collect(
+    await query('preventivo', { query: { select: '*', order: 'created_at.desc' } }),
+    toPreventivoSalvato,
+  );
+}
+
+export async function createPreventivo(input: PreventivoSalvatoInput): Promise<void> {
+  await query('preventivo', {
+    method: 'POST',
+    body: {
+      user_id: await currentUserId(),
+      prospect_id: input.prospectId,
+      titolo: input.titolo,
+      tipo: input.scelta.tipo,
+      wireframe: input.scelta.wireframe,
+      cms: input.scelta.cms,
+      ecommerce: input.scelta.ecommerce,
+      brand: input.scelta.brand,
+      ore_assistenza: input.scelta.oreAssistenza,
+      cliente: input.scelta.cliente,
+      sconto: input.scelta.sconto,
+      totale: input.totale,
+    },
+  });
+}
+
+export async function deletePreventivo(id: string): Promise<void> {
+  await query('preventivo', { method: 'DELETE', query: { id: `eq.${id}` } });
 }

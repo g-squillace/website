@@ -3,7 +3,7 @@ import { PRIVATE_AREA } from '../../config';
 import { controlBase } from '../../lib/gestionale/buttonStyles';
 
 interface Props {
-  current: 'progetti' | 'clienti' | 'prospect';
+  current: 'progetti' | 'clienti' | 'prospect' | 'preventivi';
 }
 
 const { current } = Astro.props;
@@ -11,11 +11,12 @@ const { current } = Astro.props;
 const links: ReadonlyArray<{
   href: string;
   label: string;
-  key: 'progetti' | 'clienti' | 'prospect';
+  key: 'progetti' | 'clienti' | 'prospect' | 'preventivi';
 }> = [
   { href: `${PRIVATE_AREA.path}/gestionale/progetti`, label: 'Progetti', key: 'progetti' },
   { href: `${PRIVATE_AREA.path}/gestionale/clienti`, label: 'Clienti', key: 'clienti' },
   { href: PRIVATE_AREA.prospectPath, label: 'Prospect', key: 'prospect' },
+  { href: PRIVATE_AREA.preventiviPath, label: 'Preventivi', key: 'preventivi' },
 ];
 
 ---

@@ -43,6 +43,7 @@ export const PRIVATE_AREA = {
   loginPath: '/area-riservata/accesso',
   gestionalePath: '/area-riservata/gestionale/progetti',
   prospectPath: '/area-riservata/gestionale/prospect',
+  preventiviPath: '/area-riservata/gestionale/preventivi',
   reportPath: '/report',
 } as const;
 

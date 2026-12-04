@@ -92,6 +92,48 @@ Authentication → Users. Serve perché nel SQL editor `auth.uid()` è nullo: le
 query lì girano come `postgres`, non come utente autenticato. È idempotente
 (`on conflict (user_id, dominio) do nothing`).
 
+## Preventivi
+
+`/area-riservata/gestionale/preventivi` calcola un preventivo dai moduli
+scelti, applica lo sconto che spetta a chi hai davanti e produce il testo
+pronto da incollare in una mail.
+
+**Listino.** Tutti i prezzi stanno nell'oggetto `LISTINO` in
+[../src/lib/gestionale/listino.ts](../src/lib/gestionale/listino.ts): è
+l'unico punto da toccare per cambiare una cifra. Sono prezzi lordi in regime
+forfettario, senza IVA.
+
+**Moduli.** Il wireframe è acceso di default e si può togliere. Moodboard e
+sviluppo sono sempre inclusi e non si disattivano. Il CMS è opzionale.
+L'e-commerce compare solo sul sito vetrina e si somma allo sviluppo.
+
+**Cliente.** Sconosciuto paga pieno; conoscente sconta fra il 20% e il 30%
+(default 25%); agenzia fra il 10% e il 15% (default 10%); su segnalazione paga
+pieno e il riepilogo mostra a parte la commissione del 10% da riconoscere.
+`scontoAmmesso` tiene lo sconto dentro la forchetta anche se arriva un valore
+fuori range dal form.
+
+**Riepilogo.** Voce per voce, sconto, totale, marca da bollo da 2 € sopra i
+77,47 €, netto stimato all'80% del lordo. La percentuale del netto e quella
+della commissione stanno anche loro in `LISTINO`.
+
+**Salvataggio.** «Salva preventivo» registra la configurazione, non il
+risultato: il totale è una fotografia, le voci si ricalcolano dal listino
+corrente quando riapri il preventivo dal titolo nell'elenco. Si può collegare
+a un prospect esistente.
+
+**Calcolo.** `calcolaPreventivo` gira sia sul server (al salvataggio) sia nel
+browser (`PreventivoController.astro`) partendo dallo stesso modulo, così il
+riepilogo si aggiorna senza ricaricare e il server non si fida del client.
+
+### Tabella
+
+Lo schema sta in [sql/preventivo.sql](sql/preventivo.sql): va eseguito una
+volta nel SQL editor di Supabase. RLS attiva con quattro policy su
+`auth.uid() = user_id`, come le altre tabelle. La colonna `prospect_id` è una
+foreign key con `on delete set null`: cancellare un prospect non cancella i
+preventivi collegati.
+
 ## Ore di assistenza verso i cruscotti dei clienti
 
 `GET /api/assistenza/<id-progetto>` restituisce il **periodo di assistenza più

@@ -1,3 +1,5 @@
+import type { SceltaPreventivo } from './listino';
+
 export type ProgettoStato =
   | 'lead'
   | 'in_corso'
@@ -193,4 +195,20 @@ export function canaleProspect(prospect: Prospect): { tipo: 'email' | 'modulo' |
   if (prospect.email !== null) return { tipo: 'email', valore: prospect.email };
   if (prospect.urlModulo !== null) return { tipo: 'modulo', valore: prospect.urlModulo };
   return { tipo: 'nessuno', valore: null };
+}
+
+export interface PreventivoSalvato {
+  id: string;
+  prospectId: string | null;
+  titolo: string;
+  scelta: SceltaPreventivo;
+  totale: number;
+  creatoIl: string | null;
+}
+
+export interface PreventivoSalvatoInput {
+  prospectId: string | null;
+  titolo: string;
+  scelta: SceltaPreventivo;
+  totale: number;
 }

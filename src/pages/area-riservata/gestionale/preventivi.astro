@@ -1,0 +1,530 @@
+---
+export const prerender = false;
+
+import PrivateLayout from '../../../layouts/PrivateLayout.astro';
+import Alert from '../../../components/gestionale/Alert.astro';
+import CopiaController from '../../../components/gestionale/CopiaController.astro';
+import DialogController from '../../../components/gestionale/DialogController.astro';
+import Field from '../../../components/gestionale/Field.astro';
+import IconButton from '../../../components/gestionale/IconButton.astro';
+import Nav from '../../../components/gestionale/Nav.astro';
+import PreventivoController from '../../../components/gestionale/PreventivoController.astro';
+import Select from '../../../components/gestionale/Select.astro';
+import { PRIVATE_AREA } from '../../../config';
+import { primaryButton, quietButton } from '../../../lib/gestionale/buttonStyles';
+import { isAuthenticated, loginPath } from '../../../lib/report/auth';
+import {
+  createPreventivo,
+  deletePreventivo,
+  fetchPreventivi,
+  fetchProspect,
+} from '../../../lib/gestionale/api';
+import { errorMessage, missingSupabaseVars } from '../../../lib/gestionale/supabase';
+import {
+  checkboxField,
+  field,
+  formatData,
+  formatEuro,
+  numberField,
+  optionalField,
+} from '../../../lib/gestionale/format';
+import {
+  LISTINO,
+  SCELTA_INIZIALE,
+  TIPI_CLIENTE,
+  TIPI_SITO,
+  calcolaPreventivo,
+  ecommerceDisponibile,
+  testoPreventivo,
+  toTipoCliente,
+  toTipoSito,
+  type SceltaPreventivo,
+} from '../../../lib/gestionale/listino';
+import type { PreventivoSalvato, Prospect } from '../../../lib/gestionale/types';
+
+if (!(await isAuthenticated(Astro.cookies))) {
+  return Astro.redirect(loginPath(Astro.url), 302);
+}
+
+const self = PRIVATE_AREA.preventiviPath;
+
+const queryScelta = (scelta: SceltaPreventivo): string =>
+  new URLSearchParams({
+    tipo: scelta.tipo,
+    wireframe: String(scelta.wireframe),
+    cms: String(scelta.cms),
+    ecommerce: String(scelta.ecommerce),
+    brand: String(scelta.brand),
+    ore: String(scelta.oreAssistenza),
+    cliente: scelta.cliente,
+    sconto: String(scelta.sconto),
+  }).toString();
+
+const back = (message: string | null): Response =>
+  Astro.redirect(message === null ? self : `${self}?errore=${encodeURIComponent(message)}`, 303);
+
+const readScelta = (form: FormData): SceltaPreventivo => ({
+  tipo: toTipoSito(field(form, 'tipo')),
+  wireframe: checkboxField(form, 'wireframe'),
+  cms: checkboxField(form, 'cms'),
+  ecommerce: checkboxField(form, 'ecommerce'),
+  brand: checkboxField(form, 'brand'),
+  oreAssistenza: numberField(form, 'oreAssistenza') ?? 0,
+  cliente: toTipoCliente(field(form, 'cliente')),
+  sconto: numberField(form, 'sconto') ?? 0,
+});
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = field(form, 'intent');
+  try {
+    if (intent === 'salva') {
+      const titolo = field(form, 'titolo');
+      if (titolo.length === 0) return back('Dai un titolo al preventivo prima di salvarlo.');
+      const scelta = readScelta(form);
+      const calcolato = calcolaPreventivo(scelta);
+      await createPreventivo({
+        prospectId: optionalField(form, 'prospectId'),
+        titolo,
+        scelta: { ...scelta, sconto: calcolato.sconto },
+        totale: calcolato.totale,
+      });
+      return Astro.redirect(`${self}?salvato=1&${queryScelta(scelta)}`, 303);
+    }
+    if (intent === 'delete') {
+      const id = field(form, 'id');
+      if (id.length === 0) return back('Richiesta non riconosciuta.');
+      await deletePreventivo(id);
+      return back(null);
+    }
+    return back('Richiesta non riconosciuta.');
+  } catch (error) {
+    return back(errorMessage(error, 'Operazione non riuscita.'));
+  }
+}
+
+const missing = missingSupabaseVars();
+
+let salvati: PreventivoSalvato[] = [];
+let prospect: Prospect[] = [];
+let loadError: string | null = null;
+
+if (missing.length === 0) {
+  try {
+    [salvati, prospect] = await Promise.all([fetchPreventivi(), fetchProspect()]);
+  } catch (error) {
+    loadError = errorMessage(error, 'Non riesco a leggere i preventivi salvati.');
+  }
+}
+
+const parametri = Astro.url.searchParams;
+
+const flagParametro = (name: string, fallback: boolean): boolean => {
+  const value = parametri.get(name);
+  return value === null ? fallback : value === 'true';
+};
+
+const numeroParametro = (name: string, fallback: number): number => {
+  const value = parametri.get(name);
+  if (value === null) return fallback;
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const ripreso = salvati.find((item) => item.id === parametri.get('preventivo')) ?? null;
+
+const scelta: SceltaPreventivo =
+  ripreso !== null
+    ? ripreso.scelta
+    : {
+        tipo: toTipoSito(parametri.get('tipo') ?? SCELTA_INIZIALE.tipo),
+        wireframe: flagParametro('wireframe', SCELTA_INIZIALE.wireframe),
+        cms: flagParametro('cms', SCELTA_INIZIALE.cms),
+        ecommerce: flagParametro('ecommerce', SCELTA_INIZIALE.ecommerce),
+        brand: flagParametro('brand', SCELTA_INIZIALE.brand),
+        oreAssistenza: numeroParametro('ore', SCELTA_INIZIALE.oreAssistenza),
+        cliente: toTipoCliente(parametri.get('cliente') ?? SCELTA_INIZIALE.cliente),
+        sconto: numeroParametro('sconto', SCELTA_INIZIALE.sconto),
+      };
+
+const preventivo = calcolaPreventivo(scelta);
+const testo = testoPreventivo(scelta, preventivo);
+const regolaCliente = LISTINO.clienti[scelta.cliente];
+
+const quotaNetta = Math.round(LISTINO.quotaNetta * 100);
+const quotaCommissione = Math.round(LISTINO.commissioneSegnalatore * 100);
+
+const actionError = parametri.get('errore');
+const salvato = parametri.get('salvato') !== null;
+
+const opzioniProspect = prospect.map((item) => ({ value: item.id, label: item.azienda }));
+
+const nomeProspect = (id: string | null): string =>
+  id === null ? '—' : (prospect.find((item) => item.id === id)?.azienda ?? '—');
+
+const rigaTotale = 'flex items-baseline justify-between gap-fluid-3 py-fluid-1 text-sm';
+const rigaVoce = 'flex items-baseline justify-between gap-fluid-3 border-t border-border py-fluid-2';
+const sceltaOpzionale = 'flex min-h-11 items-center gap-fluid-3 text-sm font-semibold';
+const casella = 'h-6 w-6 shrink-0 accent-blue';
+const blocco = 'flex flex-col gap-fluid-3 rounded-lg border-2 border-fg bg-bg p-fluid-4';
+---
+
+<PrivateLayout title="Preventivi" section="gestionale" showLogout>
+  <Nav slot="nav" current="preventivi" />
+
+  <div class="page flex flex-col gap-fluid-5 py-fluid-6">
+    <div class="flex flex-wrap items-end justify-between gap-fluid-3">
+      <div>
+        <h1 class="font-display text-4xl">Calcolatore preventivi</h1>
+        <p class="mt-fluid-2 max-w-prose text-muted">
+          Prezzi lordi, regime forfettario: non c'è IVA da aggiungere.
+        </p>
+      </div>
+      {
+        ripreso !== null && (
+          <a href={self} class={quietButton}>
+            Ricomincia da zero
+          </a>
+        )
+      }
+    </div>
+
+    {actionError !== null && <Alert message={actionError} />}
+    {loadError !== null && <Alert message={loadError} />}
+    {
+      salvato && (
+        <p
+          role="status"
+          class="rounded-md border-2 border-fg bg-yellow px-fluid-3 py-fluid-2 text-sm font-semibold text-fg"
+        >
+          Preventivo salvato.
+        </p>
+      )
+    }
+
+    {
+      missing.length > 0 && (
+        <div class="rounded-md border-2 border-fg bg-bg px-fluid-4 py-fluid-3">
+          <p class="font-semibold">
+            Il calcolatore funziona lo stesso, ma senza Supabase non salva niente.
+          </p>
+          <ul class="mt-fluid-2 list-disc pl-fluid-4 text-sm">
+            {missing.map((variabile) => (
+              <li>
+                <code class="font-mono">{variabile.name}</code>
+                <span class="text-muted"> — {variabile.presence}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <form method="POST" id="preventivo-form" class="flex flex-col gap-fluid-5">
+      <div class="grid grid-cols-1 items-start gap-fluid-5 lg:grid-cols-[1fr_24rem]">
+        <div class="flex flex-col gap-fluid-4">
+          <section class={blocco} aria-labelledby="lavoro-titolo">
+          <h2 id="lavoro-titolo" class="font-display text-2xl">Il lavoro</h2>
+
+          <fieldset class="flex flex-col gap-fluid-1">
+            <legend class="mb-fluid-1 text-sm font-semibold">Tipo di sito</legend>
+            {
+              TIPI_SITO.map((tipo) => (
+                <label class={sceltaOpzionale}>
+                  <input
+                    type="radio"
+                    name="tipo"
+                    value={tipo}
+                    checked={scelta.tipo === tipo}
+                    class={casella}
+                  />
+                  <span>{LISTINO.siti[tipo].label}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <fieldset class="flex flex-col gap-fluid-1">
+            <legend class="mb-fluid-1 text-sm font-semibold">Moduli</legend>
+
+            <label class={sceltaOpzionale}>
+              <input
+                type="checkbox"
+                id="wireframe"
+                name="wireframe"
+                checked={scelta.wireframe}
+                class={casella}
+              />
+              <span>Wireframe</span>
+            </label>
+
+            <p class="flex min-h-11 items-center gap-fluid-3 text-sm text-muted">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="h-6 w-6 shrink-0"
+              >
+                <path d="M4 12.5l5.5 5.5L20 6.5" />
+              </svg>
+              <span>Moodboard e sviluppo, sempre inclusi</span>
+            </p>
+
+            <label class={sceltaOpzionale}>
+              <input type="checkbox" id="cms" name="cms" checked={scelta.cms} class={casella} />
+              <span>CMS</span>
+            </label>
+
+            <label
+              id="blocco-ecommerce"
+              hidden={!ecommerceDisponibile(scelta.tipo)}
+              class={sceltaOpzionale}
+            >
+              <input
+                type="checkbox"
+                id="ecommerce"
+                name="ecommerce"
+                checked={scelta.ecommerce}
+                class={casella}
+              />
+              <span>E-commerce</span>
+            </label>
+          </fieldset>
+        </section>
+
+        <section class={blocco} aria-labelledby="extra-titolo">
+          <h2 id="extra-titolo" class="font-display text-2xl">Extra</h2>
+
+          <label class={sceltaOpzionale}>
+            <input
+              type="checkbox"
+              id="brand"
+              name="brand"
+              checked={scelta.brand}
+              class={casella}
+            />
+            <span>Brand o rebrand</span>
+          </label>
+
+          <Field
+            id="oreAssistenza"
+            name="oreAssistenza"
+            label="Ore di assistenza"
+            type="number"
+            step="0.5"
+            min="0"
+            value={scelta.oreAssistenza}
+            hint={`${LISTINO.assistenzaOraria} € l'ora. Lascia 0 se l'assistenza non entra nel preventivo.`}
+          />
+        </section>
+
+        <section class={blocco} aria-labelledby="cliente-titolo">
+          <h2 id="cliente-titolo" class="font-display text-2xl">Chi hai davanti</h2>
+
+          <Select
+            id="cliente"
+            name="cliente"
+            label="Tipo di cliente"
+            value={scelta.cliente}
+            options={TIPI_CLIENTE.map((tipo) => ({
+              value: tipo,
+              label: LISTINO.clienti[tipo].label,
+            }))}
+          />
+
+          <p id="cliente-nota" class="text-sm text-muted">{regolaCliente.nota}</p>
+
+          <div
+            id="blocco-sconto"
+            hidden={regolaCliente.scontoMax === 0}
+            class="flex flex-col gap-fluid-1"
+          >
+            <label for="sconto" class="text-sm font-semibold">Sconto applicato</label>
+            <div class="flex items-center gap-fluid-3">
+              <input
+                type="range"
+                id="sconto"
+                name="sconto"
+                min={regolaCliente.scontoMin}
+                max={regolaCliente.scontoMax}
+                step="1"
+                value={preventivo.sconto}
+                class="h-11 w-full accent-blue"
+              />
+              <output
+                id="sconto-valore"
+                for="sconto"
+                class="w-16 shrink-0 text-right font-semibold tabular-nums"
+              >
+                {preventivo.sconto}%
+              </output>
+            </div>
+          </div>
+        </section>
+
+        </div>
+
+        <div class="lg:sticky lg:top-fluid-4">
+          <section
+          class="rounded-lg border-2 border-fg bg-bg p-fluid-4"
+          aria-labelledby="riepilogo-titolo"
+        >
+          <h2 id="riepilogo-titolo" class="font-display text-2xl">Riepilogo</h2>
+
+          <dl id="preventivo-voci" class="mt-fluid-3">
+            {
+              preventivo.voci.map((voce) => (
+                <div class={rigaVoce}>
+                  <dt class="text-sm">
+                    {voce.label}
+                    {voce.nota !== null && <span class="text-muted"> ({voce.nota})</span>}
+                  </dt>
+                  <dd class="font-semibold tabular-nums">{formatEuro(voce.importo)}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <dl class="mt-fluid-3 border-t-2 border-fg pt-fluid-2">
+            <div id="riga-listino" hidden={preventivo.sconto === 0} class={rigaTotale}>
+              <dt class="text-muted">Totale di listino</dt>
+              <dd id="tot-listino" class="tabular-nums text-muted">
+                {formatEuro(preventivo.listino)}
+              </dd>
+            </div>
+
+            <div id="riga-sconto" hidden={preventivo.sconto === 0} class={rigaTotale}>
+              <dt id="tot-sconto-label">Sconto {preventivo.sconto}%</dt>
+              <dd id="tot-sconto" class="font-semibold tabular-nums">
+                -{formatEuro(preventivo.scontoImporto)}
+              </dd>
+            </div>
+
+            <div
+              class="mt-fluid-2 flex flex-wrap items-baseline justify-between gap-fluid-3 border-t-2 border-fg pt-fluid-2"
+              aria-live="polite"
+            >
+              <dt class="font-semibold">Totale</dt>
+              <dd id="tot-totale" class="font-display text-3xl tabular-nums">
+                {formatEuro(preventivo.imponibile)}
+              </dd>
+            </div>
+
+            <div id="riga-bollo" hidden={preventivo.marcaDaBollo === 0} class={rigaTotale}>
+              <dt class="text-muted">Marca da bollo</dt>
+              <dd id="tot-bollo" class="tabular-nums">{formatEuro(preventivo.marcaDaBollo)}</dd>
+            </div>
+
+            <div id="riga-dapagare" hidden={preventivo.marcaDaBollo === 0} class={rigaTotale}>
+              <dt class="font-semibold">Totale da pagare</dt>
+              <dd id="tot-dapagare" class="font-semibold tabular-nums">
+                {formatEuro(preventivo.totale)}
+              </dd>
+            </div>
+
+            <div class={`${rigaTotale} mt-fluid-2 border-t border-border`}>
+              <dt class="text-muted">Netto stimato ({quotaNetta}%)</dt>
+              <dd id="tot-netto" class="tabular-nums text-muted">
+                {formatEuro(preventivo.nettoStimato)}
+              </dd>
+            </div>
+
+            <div id="riga-commissione" hidden={preventivo.commissione === 0} class={rigaTotale}>
+              <dt class="text-muted">Commissione al segnalatore ({quotaCommissione}%)</dt>
+              <dd id="tot-commissione" class="tabular-nums text-muted">
+                {formatEuro(preventivo.commissione)}
+              </dd>
+            </div>
+          </dl>
+          </section>
+        </div>
+      </div>
+
+      <section class={blocco} aria-labelledby="salva-titolo">
+        <h2 id="salva-titolo" class="font-display text-2xl">Salva il preventivo</h2>
+
+        <div class="grid grid-cols-1 gap-fluid-3 sm:grid-cols-2">
+          <Field id="titolo" name="titolo" label="Titolo" value={ripreso?.titolo ?? ''} required />
+
+          <Select
+            id="prospectId"
+            name="prospectId"
+            label="Collega a un prospect"
+            value={ripreso?.prospectId ?? ''}
+            options={opzioniProspect}
+            placeholder="Nessuno"
+          />
+        </div>
+
+        <button type="submit" name="intent" value="salva" class={`${primaryButton} self-start`}>
+          Salva preventivo
+        </button>
+      </section>
+    </form>
+
+    <section class={blocco} aria-labelledby="testo-titolo">
+      <h2 id="testo-titolo" class="font-display text-2xl">Testo da mandare</h2>
+      <label for="preventivo-testo" class="sr-only">Testo del preventivo</label>
+      <textarea
+        id="preventivo-testo"
+        rows="20"
+        class="w-full rounded-md border-2 border-fg bg-surface px-fluid-3 py-fluid-2 text-sm leading-relaxed"
+        >{testo}</textarea
+      >
+      <div class="flex flex-wrap items-center gap-fluid-2">
+        <button type="button" data-copia="preventivo-testo" class={quietButton}>Copia testo</button>
+        <span id="preventivo-testo-esito" role="status" class="text-xs font-semibold text-muted"
+        ></span>
+      </div>
+    </section>
+
+    <section aria-labelledby="salvati-titolo">
+      <h2 id="salvati-titolo" class="font-display text-2xl">Preventivi salvati</h2>
+
+      {
+        salvati.length === 0 ? (
+          <p class="mt-fluid-3 text-muted">
+            Nessun preventivo salvato: configurane uno qui sopra e dagli un titolo.
+          </p>
+        ) : (
+          <ul class="mt-fluid-3 list-none p-0 sm:grid sm:grid-cols-[1fr_auto_auto_auto_auto]">
+            {salvati.map((item) => (
+              <li class="flex flex-wrap items-center gap-x-fluid-3 gap-y-fluid-1 border-t border-border py-fluid-1 text-sm sm:col-span-5 sm:grid sm:grid-cols-subgrid">
+                <a
+                  href={`${self}?preventivo=${item.id}`}
+                  class="font-semibold underline-offset-4 hover:underline"
+                >
+                  {item.titolo}
+                </a>
+                <span class="text-muted">{nomeProspect(item.prospectId)}</span>
+                <span class="text-muted tabular-nums">{formatData(item.creatoIl)}</span>
+                <span class="font-semibold tabular-nums">{formatEuro(item.totale)}</span>
+                <div class="ml-auto flex sm:ml-0 sm:justify-end">
+                  <form method="POST" data-confirm="Eliminare questo preventivo?">
+                    <input type="hidden" name="intent" value="delete" />
+                    <input type="hidden" name="id" value={item.id} />
+                    <IconButton
+                      type="submit"
+                      icona="elimina"
+                      tono="danger"
+                      tooltip="Elimina"
+                      label={`Elimina il preventivo ${item.titolo}`}
+                    />
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </div>
+
+  <CopiaController />
+  <DialogController />
+  <PreventivoController />
+</PrivateLayout>

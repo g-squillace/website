@@ -1,0 +1,132 @@
+<script>
+  import { formatEuro } from '../../lib/gestionale/format';
+  import {
+    LISTINO,
+    calcolaPreventivo,
+    ecommerceDisponibile,
+    scontoAmmesso,
+    testoPreventivo,
+    toTipoCliente,
+    toTipoSito,
+    type SceltaPreventivo,
+    type VocePreventivo,
+  } from '../../lib/gestionale/listino';
+
+  const form = document.getElementById('preventivo-form');
+  const elencoVoci = document.getElementById('preventivo-voci');
+  const testo = document.getElementById('preventivo-testo');
+
+  if (form instanceof HTMLFormElement) {
+    let clientePrecedente = toTipoCliente(new FormData(form).get('cliente'));
+
+    const mostra = (id: string, visibile: boolean): void => {
+      const nodo = document.getElementById(id);
+      if (nodo !== null) nodo.hidden = !visibile;
+    };
+
+    const scrivi = (id: string, valore: string): void => {
+      const nodo = document.getElementById(id);
+      if (nodo !== null) nodo.textContent = valore;
+    };
+
+    const numero = (value: FormDataEntryValue | null): number => {
+      if (typeof value !== 'string') return 0;
+      const parsed = Number.parseFloat(value.replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    const rigaVoce = (voce: VocePreventivo): HTMLDivElement => {
+      const riga = document.createElement('div');
+      riga.className =
+        'flex items-baseline justify-between gap-fluid-3 border-t border-border py-fluid-2';
+      const nome = document.createElement('dt');
+      nome.className = 'text-sm';
+      nome.textContent = voce.label;
+      if (voce.nota !== null) {
+        const nota = document.createElement('span');
+        nota.className = 'text-muted';
+        nota.textContent = ` (${voce.nota})`;
+        nome.append(nota);
+      }
+      const importo = document.createElement('dd');
+      importo.className = 'font-semibold tabular-nums';
+      importo.textContent = formatEuro(voce.importo);
+      riga.append(nome, importo);
+      return riga;
+    };
+
+    const allineaEcommerce = (): void => {
+      const tipo = toTipoSito(new FormData(form).get('tipo'));
+      const disponibile = ecommerceDisponibile(tipo);
+      const campo = document.getElementById('ecommerce');
+      if (campo instanceof HTMLInputElement && !disponibile) campo.checked = false;
+      mostra('blocco-ecommerce', disponibile);
+    };
+
+    const allineaSconto = (): void => {
+      const cliente = toTipoCliente(new FormData(form).get('cliente'));
+      const regola = LISTINO.clienti[cliente];
+      const campo = document.getElementById('sconto');
+      if (campo instanceof HTMLInputElement) {
+        campo.min = String(regola.scontoMin);
+        campo.max = String(regola.scontoMax);
+        campo.value =
+          cliente === clientePrecedente
+            ? String(scontoAmmesso(cliente, Number.parseInt(campo.value, 10)))
+            : String(regola.scontoIniziale);
+      }
+      clientePrecedente = cliente;
+      mostra('blocco-sconto', regola.scontoMax > 0);
+      scrivi('cliente-nota', regola.nota);
+    };
+
+    const leggiScelta = (): SceltaPreventivo => {
+      const dati = new FormData(form);
+      const tipo = toTipoSito(dati.get('tipo'));
+      return {
+        tipo,
+        wireframe: dati.get('wireframe') !== null,
+        cms: dati.get('cms') !== null,
+        ecommerce: dati.get('ecommerce') !== null && ecommerceDisponibile(tipo),
+        brand: dati.get('brand') !== null,
+        oreAssistenza: numero(dati.get('oreAssistenza')),
+        cliente: toTipoCliente(dati.get('cliente')),
+        sconto: numero(dati.get('sconto')),
+      };
+    };
+
+    const aggiorna = (): void => {
+      allineaEcommerce();
+      allineaSconto();
+
+      const scelta = leggiScelta();
+      const preventivo = calcolaPreventivo(scelta);
+
+      if (elencoVoci !== null) {
+        elencoVoci.replaceChildren(...preventivo.voci.map(rigaVoce));
+      }
+
+      scrivi('sconto-valore', `${preventivo.sconto}%`);
+      mostra('riga-listino', preventivo.sconto > 0);
+      scrivi('tot-listino', formatEuro(preventivo.listino));
+      mostra('riga-sconto', preventivo.sconto > 0);
+      scrivi('tot-sconto-label', `Sconto ${preventivo.sconto}%`);
+      scrivi('tot-sconto', `-${formatEuro(preventivo.scontoImporto)}`);
+      scrivi('tot-totale', formatEuro(preventivo.imponibile));
+      mostra('riga-bollo', preventivo.marcaDaBollo > 0);
+      scrivi('tot-bollo', formatEuro(preventivo.marcaDaBollo));
+      mostra('riga-dapagare', preventivo.marcaDaBollo > 0);
+      scrivi('tot-dapagare', formatEuro(preventivo.totale));
+      scrivi('tot-netto', formatEuro(preventivo.nettoStimato));
+      mostra('riga-commissione', preventivo.commissione > 0);
+      scrivi('tot-commissione', formatEuro(preventivo.commissione));
+
+      if (testo instanceof HTMLTextAreaElement) {
+        testo.value = testoPreventivo(scelta, preventivo);
+      }
+    };
+
+    form.addEventListener('input', aggiorna);
+    aggiorna();
+  }
+</script>
