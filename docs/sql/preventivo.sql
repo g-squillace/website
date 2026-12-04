@@ -22,18 +22,26 @@ alter table public.preventivo
 
 alter table public.preventivo enable row level security;
 
+drop policy if exists "preventivi leggibili dal proprietario" on public.preventivo;
+
 create policy "preventivi leggibili dal proprietario"
   on public.preventivo for select
   using (auth.uid() = user_id);
+
+drop policy if exists "preventivi inseribili dal proprietario" on public.preventivo;
 
 create policy "preventivi inseribili dal proprietario"
   on public.preventivo for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "preventivi modificabili dal proprietario" on public.preventivo;
+
 create policy "preventivi modificabili dal proprietario"
   on public.preventivo for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+drop policy if exists "preventivi eliminabili dal proprietario" on public.preventivo;
 
 create policy "preventivi eliminabili dal proprietario"
   on public.preventivo for delete
