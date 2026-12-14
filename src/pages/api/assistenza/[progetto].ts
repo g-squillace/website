@@ -1,7 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { fetchOre, fetchPeriodi } from '../../../lib/gestionale/api';
+import { fetchOre, fetchPeriodi, fetchReportToken } from '../../../lib/gestionale/api';
 import { missingSupabaseVars, supabaseConfigured } from '../../../lib/gestionale/supabase';
 import { constantTimeEquals } from '../../../lib/report/auth';
 import { readEnv } from '../../../lib/report/env';
@@ -23,28 +23,34 @@ function bearerToken(request: Request): string | null {
   return value;
 }
 
+async function tokenAccepted(offered: string, progetto: string): Promise<boolean> {
+  const globale = readEnv('ASSISTENZA_API_TOKEN');
+  if (globale !== null && constantTimeEquals(offered, globale)) return true;
+  if (!UUID.test(progetto) || !supabaseConfigured()) return false;
+  const delProgetto = await fetchReportToken(progetto);
+  return delProgetto !== null && constantTimeEquals(offered, delProgetto.token);
+}
+
 export const GET: APIRoute = async ({ params, request }) => {
-  const expected = readEnv('ASSISTENZA_API_TOKEN');
-  if (expected === null) {
-    return json({ error: "ASSISTENZA_API_TOKEN non è configurata su questo sito" }, 503);
-  }
-
-  const offered = bearerToken(request);
-  if (offered === null || !constantTimeEquals(offered, expected)) {
-    return json({ error: 'non autorizzato' }, 401);
-  }
-
   const progetto = params.progetto ?? '';
-  if (!UUID.test(progetto)) return json({ error: 'identificatore di progetto non valido' }, 400);
-
-  if (!supabaseConfigured()) {
-    const mancanti = missingSupabaseVars()
-      .map((variabile) => variabile.name)
-      .join(', ');
-    return json({ error: `configurazione incompleta: manca ${mancanti}` }, 503);
-  }
 
   try {
+    const offered = bearerToken(request);
+    if (offered === null || !(await tokenAccepted(offered, progetto))) {
+      return json({ error: 'non autorizzato' }, 401);
+    }
+
+    if (!UUID.test(progetto)) {
+      return json({ error: 'identificatore di progetto non valido' }, 400);
+    }
+
+    if (!supabaseConfigured()) {
+      const mancanti = missingSupabaseVars()
+        .map((variabile) => variabile.name)
+        .join(', ');
+      return json({ error: `configurazione incompleta: manca ${mancanti}` }, 503);
+    }
+
     const periodi = await fetchPeriodi(progetto);
     const corrente = periodi[0];
     if (corrente === undefined) return json({ package: null }, 200);
