@@ -228,10 +228,23 @@ const jsonLd = {
       }
 
       function scheduleThirdPartyScripts() {
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(loadThirdPartyScripts, { timeout: 2000 });
-        } else {
-          setTimeout(loadThirdPartyScripts, 200);
+        var started = false;
+        var triggers = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+        var fallback = setTimeout(start, 5000);
+
+        function start() {
+          if (started) return;
+          started = true;
+          clearTimeout(fallback);
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(loadThirdPartyScripts, { timeout: 2000 });
+          } else {
+            loadThirdPartyScripts();
+          }
+        }
+
+        for (var index = 0; index < triggers.length; index += 1) {
+          window.addEventListener(triggers[index], start, { passive: true, once: true });
         }
       }
 
