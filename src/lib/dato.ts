@@ -27,7 +27,6 @@ export type DatoImage = {
   responsiveImage: {
     src: string;
     srcSet: string;
-    webpSrcSet: string;
     sizes: string;
     base64: string | null;
     alt: string | null;
@@ -70,7 +69,6 @@ const POST_FRAGMENT = `
     responsiveImage(imgixParams: { auto: format, fit: max, w: 1600, q: 82 }) {
       src
       srcSet
-      webpSrcSet
       sizes
       base64
       alt

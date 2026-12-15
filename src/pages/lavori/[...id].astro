@@ -112,8 +112,8 @@ const cleanAbstract = data.abstract
             {responsive ? (
               <img
                 src={responsive.src}
-                srcset={responsive.webpSrcSet}
-                sizes={responsive.sizes}
+                srcset={responsive.srcSet}
+                sizes="(max-width: 75rem) 100vw, 75rem"
                 width={cover.width}
                 height={cover.height}
                 alt={altText}

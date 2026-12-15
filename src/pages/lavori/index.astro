@@ -35,9 +35,9 @@ const projects = (await getCollection('projects')).sort(
           </p>
         ) : (
           <ul class="list-none m-0 p-0 flex flex-wrap gap-fluid-5 items-start justify-center" role="list">
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <li class="list-none flex">
-                <MarqueeCard project={project} />
+                <MarqueeCard project={project} priority={index === 0} />
               </li>
             ))}
           </ul>

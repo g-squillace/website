@@ -36,7 +36,6 @@ const projects = defineCollection({
           .object({
             src: z.string(),
             srcSet: z.string(),
-            webpSrcSet: z.string(),
             sizes: z.string(),
             base64: z.string().nullable(),
             alt: z.string().nullable(),

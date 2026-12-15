@@ -3,13 +3,12 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** Se true il link ha aria-hidden e tabindex -1 (per duplicati del marquee). */
   duplicate?: boolean;
-  /** Se true la card si adatta al container (per grid responsive). */
   fluid?: boolean;
+  priority?: boolean;
 }
 
-const { project, duplicate = false, fluid = false } = Astro.props;
+const { project, duplicate = false, fluid = false, priority = false } = Astro.props;
 const { data, id } = project;
 const cover = data.cover;
 const responsive = cover?.responsiveImage;
@@ -17,7 +16,6 @@ const altText = duplicate
   ? ''
   : responsive?.alt ?? cover?.alt ?? `Anteprima del progetto ${data.title}`;
 
-// L'abstract su DatoCMS può contenere tag HTML residui (es. <p>...</p>)
 const cleanAbstract = data.abstract
   ? data.abstract.replace(/<\/?[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
   : null;
@@ -35,12 +33,13 @@ const cleanAbstract = data.abstract
         (responsive ? (
           <img
             src={responsive.src}
-            srcset={responsive.webpSrcSet}
-            sizes={responsive.sizes}
+            srcset={responsive.srcSet}
+            sizes="(max-width: 48rem) 92vw, 40rem"
             width={cover.width}
             height={cover.height}
             alt={altText}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : undefined}
             decoding="async"
             class="h-full w-auto object-contain block rounded-[1.25rem] transition-transform duration-250 ease-soft group-hover:scale-[1.02]"
           />
@@ -50,7 +49,8 @@ const cleanAbstract = data.abstract
             width={cover.width}
             height={cover.height}
             alt={altText}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : undefined}
             decoding="async"
             class="h-full w-auto object-contain block rounded-[1.25rem] transition-transform duration-250 ease-soft group-hover:scale-[1.02]"
           />
